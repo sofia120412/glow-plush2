@@ -1,0 +1,2671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glow & Plush Boutique | Maquillaje, Perfumes, Uñas y Peluches</title>
+    <!-- Tailwind CSS para diseño moderno y responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display para títulos elegantes e Inter para textos limpios -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons para iconos minimalistas -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- PDF.js para leer tu archivo tienda.pdf directamente y extraer todas sus páginas como fotos -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        if (window.pdfjsLib) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+    </script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        rosewater: {
+                            50: '#fff5f7',
+                            100: '#ffe3e8',
+                            200: '#ffc9d4',
+                            300: '#ff9eb2',
+                            400: '#ff6687',
+                            500: '#f43f67',
+                            600: '#e11d48',
+                            700: '#be123c',
+                            800: '#9f1239',
+                            900: '#881337',
+                        },
+                        cream: '#fdfbf7',
+                        nude: '#f5ebe0',
+                        softgold: '#d4af37'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #fdfbf7;
+            color: #3d2c2e;
+        }
+        .font-serif-title {
+            font-family: 'Playfair Display', serif;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #fff5f7;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ffc9d4;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff9eb2;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-rosewater-200 selection:text-rosewater-900">
+
+    <!-- NOTIFICACIÓN FLOTANTE -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-rosewater-100 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+            <!-- Logo / Marca -->
+            <div class="flex items-center gap-2 cursor-pointer" onclick="switchView('store')">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-rosewater-400 to-rosewater-200 flex items-center justify-center text-white shadow-sm">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="font-serif-title text-xl sm:text-2xl font-bold text-rosewater-900 tracking-tight leading-none">
+                        Glow & Plush
+                    </h1>
+                    <p class="text-[11px] uppercase tracking-widest text-rosewater-400 font-medium">Boutique & Beauty</p>
+                </div>
+            </div>
+
+            <!-- Acciones de Usuario (Comprador / Admin / Carrito) -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Estado del Comprador -->
+                <div id="buyer-nav-area">
+                    <button onclick="openAuthModal()" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-rosewater-50 hover:bg-rosewater-100 text-rosewater-800 text-sm font-medium transition border border-rosewater-200">
+                        <i data-lucide="user" class="w-4 h-4 text-rosewater-500"></i>
+                        <span class="hidden sm:inline">Ingresar / Registro</span>
+                        <span class="sm:hidden">Cuenta</span>
+                    </button>
+                </div>
+
+                <!-- Botón Carrito -->
+                <button onclick="toggleCartDrawer(true)" class="relative flex items-center gap-2 px-3.5 py-2 rounded-full bg-rosewater-500 hover:bg-rosewater-600 text-white text-sm font-medium transition shadow-sm">
+                    <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Carrito</span>
+                    <span id="cart-badge" class="bg-white text-rosewater-600 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+                </button>
+
+                <!-- Botón Acceso Administradora -->
+                <button id="admin-nav-btn" onclick="openAdminModal()" title="Panel de Administradora" class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-stone-100 hover:bg-amber-50 text-stone-700 text-xs font-medium transition border border-amber-200/70">
+                    <i data-lucide="crown" class="w-4 h-4 text-amber-500"></i>
+                    <span class="hidden md:inline">Admin / Creadora</span>
+                    <span class="md:hidden">Admin</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-grow">
+
+        <!-- ========================================== -->
+        <!-- VISTA 1: TIENDA / CATÁLOGO PARA CLIENTES   -->
+        <!-- ========================================== -->
+        <section id="view-store" class="fade-in">
+            <!-- Banner Hero Kawaii con Portada Visual -->
+            <div class="bg-gradient-to-b from-pink-100 via-rosewater-50 to-cream border-b border-rosewater-200/70">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                        <!-- Columna Texto y Búsqueda -->
+                        <div class="lg:col-span-6 text-center lg:text-left">
+                            <span class="inline-block px-3.5 py-1 rounded-full bg-white text-rosewater-600 text-xs font-bold tracking-wider uppercase mb-3 shadow-xs border border-pink-200">
+                                🎀 Catálogo Oficial • Belleza, Perfumes & Ternura
+                            </span>
+                            <h2 class="font-serif-title text-3xl sm:text-5xl font-bold text-rosewater-950 mb-3 leading-tight">
+                                ¡Elige tu favorito y resalta tu belleza!
+                            </h2>
+                            <p class="text-stone-600 text-sm sm:text-base mb-5">
+                                Perfumes Yara Lattafa, Lili Pink, Yanbal, maquillaje Barbie x Trendy, Essence, peluches Hello Kitty, bolsos Cinnamoroll & Pompompurin, cremas, uñas y cucharadas sorpresa.
+                            </p>
+                            <!-- Barra de Búsqueda Rápida -->
+                            <div class="max-w-md mx-auto lg:mx-0 relative">
+                                <input type="text" id="search-input" oninput="renderProducts()" placeholder="Buscar Yara, Trendy, Hello Kitty, cremas, uñas..." 
+                                    class="w-full pl-11 pr-4 py-3 rounded-full bg-white border-2 border-pink-200 focus:outline-none focus:ring-2 focus:ring-rosewater-400 text-sm shadow-sm">
+                                <i data-lucide="search" class="w-4 h-4 text-rosewater-400 absolute left-4 top-3.5"></i>
+                            </div>
+                        </div>
+
+                        <!-- Columna Imagen de Portada Kawaii -->
+                        <div class="lg:col-span-6 flex justify-center">
+                            <div class="relative w-full max-w-md rounded-3xl overflow-hidden border-4 border-white shadow-xl bg-pink-100 group">
+                                <img id="hero-cover-img" alt="Menú Kawaii de Belleza y Ternura" class="w-full h-auto object-cover">
+                                <label title="Tomar foto para la portada" class="cursor-pointer absolute bottom-3 right-3 px-3.5 py-2 rounded-full bg-rosewater-600/95 hover:bg-rosewater-700 text-white text-xs font-bold shadow-lg flex items-center gap-1.5 backdrop-blur-xs transition active:scale-95">
+                                    <i data-lucide="camera" class="w-4 h-4"></i> Tomar foto portada
+                                    <input type="file" accept="image/*" capture="environment" onchange="uploadHeroCover(this)" class="hidden">
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Menú Horizontal de las Categorías -->
+            <div class="bg-white/80 backdrop-blur-xs border-b border-rosewater-100 sticky top-20 z-30">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+                    <nav class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                        <button onclick="setCategory('Todo')" data-cat="Todo" class="cat-btn active shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition shadow-xs bg-rosewater-600 text-white">
+                            Todo
+                        </button>
+                        <button onclick="setCategory('Peluches')" data-cat="Peluches" class="cat-btn shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition bg-white text-stone-700 hover:bg-rosewater-50 border border-rosewater-200">
+                            Peluches
+                        </button>
+                        <button onclick="setCategory('Perfumes')" data-cat="Perfumes" class="cat-btn shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition bg-white text-stone-700 hover:bg-rosewater-50 border border-rosewater-200">
+                            Perfumes
+                        </button>
+                        <button onclick="setCategory('Hebillas')" data-cat="Hebillas" class="cat-btn shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition bg-white text-stone-700 hover:bg-rosewater-50 border border-rosewater-200">
+                            Hebillas
+                        </button>
+                        <button onclick="setCategory('Glosses')" data-cat="Glosses" class="cat-btn shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition bg-white text-stone-700 hover:bg-rosewater-50 border border-rosewater-200">
+                            Glosses
+                        </button>
+                        <button onclick="setCategory('Labiales')" data-cat="Labiales" class="cat-btn shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition bg-white text-stone-700 hover:bg-rosewater-50 border border-rosewater-200">
+                            Labiales
+                        </button>
+                        <button onclick="setCategory('Blushes')" data-cat="Blushes" class="cat-btn shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition bg-white text-stone-700 hover:bg-rosewater-50 border border-rosewater-200">
+                            Blushes
+                        </button>
+                        <button onclick="setCategory('Delineadores')" data-cat="Delineadores" class="cat-btn shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition bg-white text-stone-700 hover:bg-rosewater-50 border border-rosewater-200">
+                            Delineadores
+                        </button>
+                        <button onclick="setCategory('Pestañina')" data-cat="Pestañina" class="cat-btn shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition bg-white text-stone-700 hover:bg-rosewater-50 border border-rosewater-200">
+                            Pestañina
+                        </button>
+                        <button onclick="setCategory('Cucharas mágicas')" data-cat="Cucharas mágicas" class="cat-btn shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition bg-white text-stone-700 hover:bg-rosewater-50 border border-rosewater-200">
+                            Cucharas mágicas
+                        </button>
+                        <button onclick="setCategory('Uñas')" data-cat="Uñas" class="cat-btn shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition bg-white text-stone-700 hover:bg-rosewater-50 border border-rosewater-200">
+                            Uñas
+                        </button>
+                        <button onclick="setCategory('Cremas')" data-cat="Cremas" class="cat-btn shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition bg-white text-stone-700 hover:bg-rosewater-50 border border-rosewater-200">
+                            Cremas
+                        </button>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Cuadrícula de Productos -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-16">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 id="current-category-title" class="font-serif-title text-2xl font-bold text-stone-800">Todos los productos</h3>
+                    <span id="product-count" class="text-xs font-medium text-stone-500 bg-white border border-rosewater-100 px-3 py-1 rounded-full">0 productos</span>
+                </div>
+
+                <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                    <!-- Los productos se renderizan aquí dinámicamente desde JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================= -->
+        <!-- VISTA 2: PANEL DE ADMINISTRADORA Y CREADORA       -->
+        <!-- ================================================= -->
+        <section id="view-admin" class="hidden fade-in max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-20">
+            <!-- Encabezado del Panel Admin -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-rosewater-200 shadow-sm mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 text-amber-600 text-xs font-bold uppercase tracking-wider mb-1">
+                        <i data-lucide="crown" class="w-4 h-4"></i> Modo Creadora y Administradora
+                    </div>
+                    <h2 class="font-serif-title text-2xl sm:text-3xl font-bold text-stone-900">Panel de Control de la Tienda</h2>
+                    <p class="text-sm text-stone-500 mt-1">Revisa los pedidos de tus clientes y sube las fotos reales de tus productos desde tu celular o PC.</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button onclick="switchView('store')" class="px-4 py-2.5 rounded-xl bg-rosewater-50 hover:bg-rosewater-100 text-rosewater-700 text-sm font-medium transition flex items-center gap-2">
+                        <i data-lucide="store" class="w-4 h-4"></i> Ver Tienda
+                    </button>
+                    <button onclick="logoutAdmin()" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-medium transition flex items-center gap-2">
+                        <i data-lucide="log-out" class="w-4 h-4"></i> Salir Admin
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pestañas internas de Administración -->
+            <div class="flex gap-3 mb-6 border-b border-rosewater-200 pb-3">
+                <button onclick="switchAdminTab('orders')" id="tab-admin-orders" class="px-5 py-2.5 rounded-xl bg-rosewater-600 text-white text-sm font-semibold shadow-xs flex items-center gap-2 transition">
+                    <i data-lucide="package" class="w-4 h-4"></i>
+                    Pedidos Recibidos
+                    <span id="admin-orders-count" class="bg-white text-rosewater-600 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+                </button>
+                <button onclick="switchAdminTab('products')" id="tab-admin-products" class="px-5 py-2.5 rounded-xl bg-white text-stone-700 hover:bg-rosewater-50 border border-rosewater-200 text-sm font-semibold flex items-center gap-2 transition">
+                    <i data-lucide="image-plus" class="w-4 h-4"></i>
+                    Gestionar Productos y Fotos
+                </button>
+            </div>
+
+            <!-- SUB-VISTA ADMIN A: PEDIDOS RECIBIDOS -->
+            <div id="admin-section-orders" class="space-y-6">
+                <!-- Resumen Estadístico de Todos los Pedidos -->
+                <div id="admin-orders-summary" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <!-- Se renderiza dinámicamente -->
+                </div>
+
+                <!-- Barra de Filtro de Pedidos -->
+                <div class="bg-white rounded-2xl p-4 border border-rosewater-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="list-ordered" class="w-5 h-5 text-rosewater-500"></i>
+                        <h3 class="font-serif-title text-lg font-bold text-stone-800">Historial Completo de Pedidos</h3>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="admin-order-status-filter" onchange="renderAdminOrders()" class="px-3 py-2 rounded-xl border border-rosewater-200 text-xs font-semibold text-stone-700 bg-rosewater-50">
+                            <option value="Todos">Ver todos los pedidos</option>
+                            <option value="Pendiente">Solo Pendientes</option>
+                            <option value="Entregado">Solo Entregados</option>
+                        </select>
+                        <input type="text" id="admin-order-search" oninput="renderAdminOrders()" placeholder="Buscar por celular, ID o dirección..." class="px-3 py-2 rounded-xl border border-stone-200 text-xs focus:outline-none focus:border-rosewater-400">
+                    </div>
+                </div>
+
+                <!-- Lista de Todos los Pedidos -->
+                <div id="orders-list" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Pedidos renderizados dinámicamente -->
+                </div>
+            </div>
+
+            <!-- SUB-VISTA ADMIN B: GESTIONAR PRODUCTOS Y FOTOS -->
+            <div id="admin-section-products" class="hidden space-y-8">
+                <!-- EXTRACTOR AUTOMÁTICO DE FOTOS DESDE TU PDF -->
+                <div class="bg-gradient-to-r from-rosewater-600 via-pink-500 to-rosewater-500 text-white rounded-3xl p-6 sm:p-8 shadow-md">
+                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-white text-xs font-bold uppercase tracking-wider mb-2">
+                                ✨ Herramienta Mágica para tu PDF
+                            </span>
+                            <h3 class="font-serif-title text-2xl font-bold">Importar fotos directo desde tu PDF (<span class="underline">tienda.pdf</span>)</h3>
+                            <p class="text-xs sm:text-sm text-pink-100 mt-1 max-w-2xl">
+                                Selecciona tu archivo <strong>tienda.pdf</strong> aquí mismo y el sistema extraerá automáticamente todas sus páginas como imágenes reales para que se las pongas a tus productos con 1 clic.
+                            </p>
+                        </div>
+                        <label class="cursor-pointer px-5 py-3.5 rounded-2xl bg-white hover:bg-pink-50 text-rosewater-700 font-bold text-sm shadow-lg transition flex items-center gap-2 shrink-0">
+                            <i data-lucide="file-up" class="w-5 h-5 text-rosewater-600"></i>
+                            <span>Seleccionar mi PDF</span>
+                            <input type="file" accept="application/pdf" onchange="handlePdfUpload(this)" class="hidden">
+                        </label>
+                    </div>
+
+                    <!-- Barra de progreso mientras extrae el PDF -->
+                    <div id="pdf-progress-box" class="hidden mt-5 bg-white/15 rounded-2xl p-4 backdrop-blur-xs">
+                        <div class="flex justify-between text-xs font-semibold mb-1.5">
+                            <span id="pdf-progress-text">Extrayendo páginas del PDF...</span>
+                            <span id="pdf-progress-pct">0%</span>
+                        </div>
+                        <div class="w-full bg-white/25 rounded-full h-2.5 overflow-hidden">
+                            <div id="pdf-progress-bar" class="bg-white h-full rounded-full transition-all duration-200" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Galería de páginas extraídas del PDF -->
+                    <div id="pdf-pages-gallery-wrapper" class="hidden mt-6 bg-white text-stone-800 rounded-2xl p-5 shadow-inner">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-rosewater-100">
+                            <div>
+                                <h4 class="font-bold text-base text-rosewater-900">📸 Páginas extraídas de tu PDF (<span id="pdf-pages-count">0</span> fotos listas)</h4>
+                                <p class="text-xs text-stone-500">Elige el producto en el menú desplegable de cada foto y presiona <strong>"Asignar"</strong> (o úsala como Portada).</p>
+                            </div>
+                            <button onclick="clearPdfGallery()" class="text-xs text-stone-400 hover:text-red-500 underline self-start sm:self-auto">
+                                Cerrar galería PDF
+                            </button>
+                        </div>
+                        <div id="pdf-pages-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 max-h-[520px] overflow-y-auto pr-1">
+                            <!-- Miniaturas de cada página del PDF -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cambiar Imagen de Portada -->
+                <div class="bg-gradient-to-r from-pink-50 to-rosewater-50 rounded-3xl p-5 sm:p-6 border border-pink-200 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-pink-500 text-white flex items-center justify-center shrink-0">
+                            <i data-lucide="image" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-serif-title text-lg font-bold text-stone-800">Foto de Portada Principal</h3>
+                            <p class="text-xs text-stone-600">Toma una foto con tu cámara o sube una imagen desde tu galería para la portada.</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-rosewater-500 hover:bg-rosewater-600 text-white text-xs font-semibold transition shadow-xs flex items-center gap-2">
+                            <i data-lucide="camera" class="w-4 h-4"></i> Tomar Foto
+                            <input type="file" accept="image/*" capture="environment" onchange="uploadHeroCover(this)" class="hidden">
+                        </label>
+                        <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-semibold transition shadow-xs flex items-center gap-2">
+                            <i data-lucide="upload" class="w-4 h-4"></i> Subir de Galería
+                            <input type="file" accept="image/*" onchange="uploadHeroCover(this)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Formulario para Agregar Nuevo Producto -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-rosewater-200 shadow-xs">
+                    <h3 class="font-serif-title text-xl font-bold text-stone-800 mb-4 flex items-center gap-2">
+                        <i data-lucide="plus-circle" class="w-5 h-5 text-rosewater-500"></i>
+                        Agregar Nuevo Producto a la Tienda
+                    </h3>
+                    <form id="add-product-form" onsubmit="handleAddProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-600 mb-1">Nombre del producto *</label>
+                            <input type="text" id="prod-name" required placeholder="Ej. Perfume Yara Lattafa" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 focus:outline-none focus:border-rosewater-400 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-600 mb-1">Sección / Categoría *</label>
+                            <select id="prod-category" required class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 focus:outline-none focus:border-rosewater-400 text-sm bg-white">
+                                <option value="Peluches">Peluches</option>
+                                <option value="Perfumes">Perfumes</option>
+                                <option value="Hebillas">Hebillas</option>
+                                <option value="Glosses">Glosses</option>
+                                <option value="Labiales">Labiales</option>
+                                <option value="Blushes">Blushes</option>
+                                <option value="Delineadores">Delineadores</option>
+                                <option value="Pestañina">Pestañina</option>
+                                <option value="Cucharas mágicas">Cucharas mágicas</option>
+                                <option value="Uñas">Uñas</option>
+                                <option value="Cremas">Cremas</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-600 mb-1">Precio ($ COP) *</label>
+                            <input type="number" id="prod-price" required min="1" step="any" placeholder="Ej. 25000" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 focus:outline-none focus:border-rosewater-400 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-600 mb-1">Foto (Cámara, Galería o Link)</label>
+                            <div class="flex gap-1.5 mb-1.5">
+                                <label class="cursor-pointer flex-1 py-1.5 px-2.5 rounded-lg bg-rosewater-500 hover:bg-rosewater-600 text-white text-xs font-semibold flex items-center justify-center gap-1 transition">
+                                    <i data-lucide="camera" class="w-3.5 h-3.5"></i> Tomar foto
+                                    <input type="file" accept="image/*" capture="environment" onchange="handleNewProductCameraFile(this)" class="hidden">
+                                </label>
+                                <label class="flex-1 cursor-pointer py-1.5 px-2.5 rounded-lg bg-rosewater-100 hover:bg-rosewater-200 text-rosewater-700 text-xs font-semibold flex items-center justify-center gap-1 transition">
+                                    <i data-lucide="upload" class="w-3.5 h-3.5"></i> Galería
+                                    <input type="file" id="prod-file" accept="image/*" onchange="clearNewProdCameraPreview()" class="hidden">
+                                </label>
+                            </div>
+                            <div id="new-prod-cam-preview" class="hidden items-center justify-between bg-rosewater-50 border border-rosewater-200 rounded-lg px-2 py-1 mb-1.5">
+                                <div class="flex items-center gap-2">
+                                    <img id="new-prod-cam-img" src="" alt="Vista previa" class="w-7 h-7 rounded object-cover">
+                                    <span class="text-[11px] font-semibold text-rosewater-700">Foto tomada lista</span>
+                                </div>
+                                <button type="button" onclick="clearNewProdCameraPreview()" class="text-[11px] text-red-500 font-bold px-1">✕</button>
+                            </div>
+                            <input type="url" id="prod-image" placeholder="O pega enlace https://..." class="w-full px-3 py-1.5 rounded-xl border border-stone-200 focus:outline-none focus:border-rosewater-400 text-xs">
+                        </div>
+                        <div class="sm:col-span-2 lg:col-span-3">
+                            <label class="block text-xs font-semibold text-stone-600 mb-1">Descripción corta (opcional)</label>
+                            <input type="text" id="prod-desc" placeholder="Ej. Aroma dulce duradero con presentación kawaii." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 focus:outline-none focus:border-rosewater-400 text-sm">
+                        </div>
+                        <div class="flex items-end">
+                            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-rosewater-500 hover:bg-rosewater-600 text-white font-semibold text-sm transition shadow-sm flex items-center justify-center gap-2">
+                                <i data-lucide="save" class="w-4 h-4"></i> Guardar Producto
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Lista de Productos Actuales para Editar Fotos, Precios o Eliminar -->
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-rosewater-200 shadow-xs">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                        <div>
+                            <h3 class="font-serif-title text-xl font-bold text-stone-800">Tu Catálogo Completo (<span id="admin-total-prods">0</span> productos)</h3>
+                            <p class="text-xs text-stone-500">Presiona <strong>"Tomar foto"</strong> para usar tu cámara en vivo o <strong>"Galería"</strong> para elegir una imagen guardada.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="admin-cat-filter" onchange="renderAdminProducts()" class="px-3 py-2 rounded-xl border border-rosewater-200 text-xs font-semibold text-stone-700 bg-rosewater-50">
+                                <option value="Todo">Ver todas las categorías</option>
+                                <option value="Peluches">Peluches</option>
+                                <option value="Perfumes">Perfumes</option>
+                                <option value="Hebillas">Hebillas</option>
+                                <option value="Glosses">Glosses</option>
+                                <option value="Labiales">Labiales</option>
+                                <option value="Blushes">Blushes</option>
+                                <option value="Delineadores">Delineadores</option>
+                                <option value="Pestañina">Pestañina</option>
+                                <option value="Cucharas mágicas">Cucharas mágicas</option>
+                                <option value="Uñas">Uñas</option>
+                                <option value="Cremas">Cremas</option>
+                            </select>
+                            <button onclick="resetDefaultCatalog()" class="text-xs text-stone-400 hover:text-rosewater-600 underline px-2">
+                                Restaurar catálogo
+                            </button>
+                        </div>
+                    </div>
+                    <div id="admin-products-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Lista administrativa de productos -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================================== -->
+    <!-- MODAL 1: REGISTRO / INGRESO DE COMPRADORES                 -->
+    <!-- ========================================================== -->
+    <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-rosewater-200 fade-in relative">
+            <button type="button" onclick="closeAuthModal()" class="absolute top-5 right-5 text-stone-400 hover:text-stone-700 p-1.5 rounded-full bg-stone-100">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="text-center mb-5">
+                <div class="w-12 h-12 rounded-full bg-rosewater-100 text-rosewater-600 flex items-center justify-center mx-auto mb-2">
+                    <i data-lucide="heart" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-serif-title text-2xl font-bold text-stone-900">Datos para tu Envío</h3>
+                <p class="text-xs text-stone-500 mt-1">Solo necesitamos tu número de celular y dirección para entregarte tu pedido.</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 bg-rosewater-50 p-1 rounded-xl mb-5 border border-rosewater-100">
+                <button type="button" id="btn-mode-register" onclick="setAuthMode('register')" class="py-2 text-xs font-semibold rounded-lg bg-white text-rosewater-700 shadow-xs transition">
+                    Soy Nueva / Registrarme
+                </button>
+                <button type="button" id="btn-mode-login" onclick="setAuthMode('login')" class="py-2 text-xs font-semibold rounded-lg text-stone-600 hover:text-rosewater-700 transition">
+                    Ya me registré antes
+                </button>
+            </div>
+
+            <!-- Formulario Registro -->
+            <form id="register-form" onsubmit="handleBuyerRegister(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 mb-1">Número de Celular / WhatsApp *</label>
+                    <input type="tel" id="reg-phone" required placeholder="Ej. 300 123 4567" class="w-full px-4 py-3 rounded-xl border border-stone-200 focus:outline-none focus:border-rosewater-400 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 mb-1">Dirección de Entrega Completa *</label>
+                    <input type="text" id="reg-address" required placeholder="Ej. Calle 123 # 45-67, Barrio / Conjunto, Ciudad" class="w-full px-4 py-3 rounded-xl border border-stone-200 focus:outline-none focus:border-rosewater-400 text-sm">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-rosewater-500 hover:bg-rosewater-600 text-white font-bold text-sm transition shadow-sm">
+                    Guardar y Continuar
+                </button>
+            </form>
+
+            <!-- Formulario Ingreso Rápido -->
+            <form id="login-form" onsubmit="handleBuyerLogin(event)" class="hidden space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 mb-1">Ingresa tu Número de Celular *</label>
+                    <input type="tel" id="login-phone" required placeholder="Ej. 300 123 4567" class="w-full px-4 py-3 rounded-xl border border-stone-200 focus:outline-none focus:border-rosewater-400 text-sm">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-rosewater-500 hover:bg-rosewater-600 text-white font-bold text-sm transition shadow-sm">
+                    Ingresar con mi Celular
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- MODAL 2: ACCESO ADMINISTRADORA (PIN)                       -->
+    <!-- ========================================================== -->
+    <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-8 shadow-2xl border border-amber-200 fade-in relative text-center">
+            <button type="button" onclick="closeAdminModal()" class="absolute top-5 right-5 text-stone-400 hover:text-stone-700 p-1.5 rounded-full bg-stone-100">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="crown" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-serif-title text-2xl font-bold text-stone-900">Acceso Creadora</h3>
+            <p class="text-xs text-stone-500 mt-1 mb-5">Ingresa tu PIN de administradora para ver todos los pedidos y gestionar la tienda (PIN: <strong>1234</strong>).</p>
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <input type="password" id="admin-pin-input" required maxlength="8" placeholder="••••" class="w-full text-center tracking-widest text-xl font-bold px-4 py-3 rounded-xl border border-stone-200 focus:outline-none focus:border-amber-400">
+                <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm transition shadow-sm">
+                    Entrar al Panel Admin
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- DRAWER LATERAL: CARRITO DE COMPRAS                         -->
+    <!-- ========================================================== -->
+    <div id="cart-drawer" class="hidden fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-xs flex justify-end">
+        <div class="bg-cream w-full max-w-md h-full flex flex-col shadow-2xl border-l border-rosewater-200 fade-in">
+            <div class="p-5 bg-white border-b border-rosewater-100 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="shopping-bag" class="w-5 h-5 text-rosewater-500"></i>
+                    <h3 class="font-serif-title text-xl font-bold text-stone-900">Tu Carrito</h3>
+                </div>
+                <button type="button" onclick="toggleCartDrawer(false)" class="p-2 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="cart-items-container" class="flex-grow overflow-y-auto p-5 space-y-3">
+                <!-- Productos en el carrito -->
+            </div>
+
+            <div class="p-5 bg-white border-t border-rosewater-100 space-y-4">
+                <div id="checkout-user-box" class="bg-rosewater-50/70 p-3.5 rounded-2xl border border-rosewater-100 text-xs">
+                    <!-- Datos del comprador -->
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium text-stone-600">Total a Pagar:</span>
+                    <span id="cart-total-price" class="text-2xl font-bold text-rosewater-600">$0</span>
+                </div>
+                <button id="confirm-order-btn" onclick="confirmOrder()" class="w-full py-3.5 rounded-2xl bg-rosewater-500 hover:bg-rosewater-600 disabled:opacity-40 text-white font-bold text-sm transition shadow-md flex items-center justify-center gap-2">
+                    <i data-lucide="check-circle" class="w-5 h-5"></i> Confirmar y Enviar Pedido
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- MODAL 3: ESTUDIO DE CÁMARA EN VIVO PARA TOMAR FOTOS        -->
+    <!-- ========================================================== -->
+    <div id="camera-modal" class="hidden fixed inset-0 z-50 bg-stone-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-rosewater-200 fade-in relative">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-full bg-rosewater-100 text-rosewater-600 flex items-center justify-center">
+                        <i data-lucide="camera" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-serif-title text-lg font-bold text-stone-900 leading-none">Cámara de la Tienda</h3>
+                        <p id="camera-target-label" class="text-[11px] text-rosewater-600 font-medium mt-0.5 truncate max-w-[220px]">Enfoca tu producto</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeCameraModal()" class="text-stone-400 hover:text-stone-700 p-1.5 rounded-full bg-stone-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Visor de Cámara en Vivo -->
+            <div class="relative aspect-square w-full rounded-2xl overflow-hidden bg-stone-900 border-2 border-rosewater-200 shadow-inner">
+                <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+                <!-- Guía de encuadre -->
+                <div class="pointer-events-none absolute inset-4 border-2 border-dashed border-white/50 rounded-2xl"></div>
+                <button type="button" onclick="switchCameraFacing()" title="Cambiar cámara frontal / trasera" class="absolute top-3 right-3 px-3 py-1.5 rounded-full bg-stone-900/70 hover:bg-stone-900 text-white text-xs font-semibold flex items-center gap-1.5 backdrop-blur-xs">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Voltear
+                </button>
+            </div>
+
+            <!-- Controles de Captura -->
+            <div class="mt-4 flex items-center gap-3">
+                <button type="button" onclick="closeCameraModal()" class="px-4 py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold transition">
+                    Cancelar
+                </button>
+                <button type="button" onclick="captureCameraPhoto()" class="flex-1 py-3 px-4 rounded-2xl bg-rosewater-500 hover:bg-rosewater-600 active:scale-95 text-white text-sm font-bold transition shadow-md flex items-center justify-center gap-2">
+                    <i data-lucide="aperture" class="w-5 h-5"></i> ¡Capturar y Guardar Foto!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-rosewater-100 py-8 text-center text-xs text-stone-400">
+        <p class="font-serif-title text-sm text-rosewater-800 font-semibold mb-1">Glow & Plush Boutique</p>
+        <p>Peluches • Perfumes • Hebillas • Glosses • Labiales • Blushes • Delineadores • Pestañina • Cucharas mágicas • Uñas • Cremas</p>
+    </footer>
+
+    <!-- ========================================================================= -->
+    <!-- LÓGICA DE LA APLICACIÓN (JAVASCRIPT)                                      -->
+    <!-- ========================================================================= -->
+    <script>
+        function createPlaceholderSVG(emoji, bg1, bg2, label) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+                <defs>
+                    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="${bg1}"/>
+                        <stop offset="100%" stop-color="${bg2}"/>
+                    </linearGradient>
+                </defs>
+                <rect width="400" height="400" fill="url(#g)"/>
+                <circle cx="200" cy="175" r="95" fill="rgba(255,255,255,0.55)"/>
+                <text x="200" y="198" font-size="82" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
+                <text x="200" y="320" font-family="sans-serif" font-size="18" font-weight="bold" fill="#881337" text-anchor="middle">${label}</text>
+            </svg>`;
+            return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+        }
+
+        function svgData(innerSvg, bg1 = '#fff0f3', bg2 = '#ffe3e8') {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+                <defs>
+                    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="${bg1}"/>
+                        <stop offset="100%" stop-color="${bg2}"/>
+                    </linearGradient>
+                </defs>
+                <rect width="400" height="400" fill="url(#bg)"/>
+                <circle cx="200" cy="200" r="145" fill="rgba(255,255,255,0.45)"/>
+                ${innerSvg}
+            </svg>`;
+            return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+        }
+
+        // Portada ilustrada estilo "Menú Kawaii de Belleza y Ternura"
+        const DEFAULT_HERO_COVER = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" width="800" height="540" viewBox="0 0 800 540">
+                <defs>
+                    <linearGradient id="kbg" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#ff85c0"/>
+                        <stop offset="100%" stop-color="#f759ab"/>
+                    </linearGradient>
+                </defs>
+                <rect width="800" height="540" fill="url(#kbg)"/>
+                <rect x="20" y="20" width="370" height="240" rx="24" fill="#fff0f6" stroke="#ffffff" stroke-width="4"/>
+                <rect x="410" y="20" width="370" height="240" rx="24" fill="#fff0f6" stroke="#ffffff" stroke-width="4"/>
+                <rect x="20" y="280" width="370" height="240" rx="24" fill="#fff0f6" stroke="#ffffff" stroke-width="4"/>
+                <rect x="410" y="280" width="370" height="240" rx="24" fill="#fff0f6" stroke="#ffffff" stroke-width="4"/>
+
+                <text x="205" y="62" font-family="sans-serif" font-weight="900" font-size="24" fill="#d61f69" text-anchor="middle">🎀 Menú de Perfumes</text>
+                <text x="205" y="84" font-family="sans-serif" font-weight="bold" font-size="13" fill="#be185d" text-anchor="middle">Yara Lattafa • Lili Pink • Soy Latina • Miss Pink</text>
+                <rect x="85" y="110" width="60" height="105" rx="16" fill="#f472b6"/><rect x="103" y="88" width="24" height="22" rx="4" fill="#fbbf24"/>
+                <rect x="175" y="105" width="60" height="110" rx="14" fill="#ec4899"/><rect x="193" y="85" width="24" height="20" rx="4" fill="#e2e8f0"/>
+                <rect x="265" y="115" width="60" height="100" rx="22" fill="#c084fc"/><rect x="283" y="92" width="24" height="23" rx="4" fill="#cbd5e1"/>
+
+                <text x="595" y="62" font-family="sans-serif" font-weight="900" font-size="24" fill="#d61f69" text-anchor="middle">💄 Maquillaje &amp; Glosses</text>
+                <text x="595" y="84" font-family="sans-serif" font-weight="bold" font-size="13" fill="#be185d" text-anchor="middle">Barbie Trendy • Hello Kitty • Essence • Karité</text>
+                <rect x="465" y="112" width="90" height="95" rx="12" fill="#f9a8d4" stroke="#ec4899" stroke-width="2"/>
+                <rect x="580" y="112" width="26" height="95" rx="6" fill="#f43f5e"/>
+                <rect x="615" y="112" width="26" height="95" rx="6" fill="#ec4899"/>
+                <circle cx="705" cy="160" r="44" fill="#fbcfe8" stroke="#f472b6" stroke-width="3"/>
+
+                <text x="205" y="322" font-family="sans-serif" font-weight="900" font-size="24" fill="#d61f69" text-anchor="middle">🧸 Peluches &amp; Bolsos</text>
+                <text x="205" y="344" font-family="sans-serif" font-weight="bold" font-size="13" fill="#be185d" text-anchor="middle">Hello Kitty • Pompompurin • Cinnamoroll</text>
+                <circle cx="135" cy="425" r="46" fill="#ffffff" stroke="#f472b6" stroke-width="3"/>
+                <circle cx="165" cy="390" r="14" fill="#ec4899"/>
+                <rect x="225" y="385" width="95" height="80" rx="22" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+                <ellipse cx="272" cy="385" rx="24" ry="8" fill="#92400e"/>
+
+                <text x="595" y="322" font-family="sans-serif" font-weight="900" font-size="24" fill="#d61f69" text-anchor="middle">🥄 Cucharadas &amp; Uñas</text>
+                <text x="595" y="344" font-family="sans-serif" font-weight="bold" font-size="13" fill="#be185d" text-anchor="middle">¡Piedritas, Diseños, Polygel y Press On!</text>
+                <circle cx="530" cy="425" r="14" fill="#f472b6"/><circle cx="562" cy="415" r="14" fill="#c084fc"/>
+                <circle cx="595" cy="430" r="14" fill="#38bdf8"/><circle cx="628" cy="415" r="14" fill="#fb7185"/>
+                <circle cx="660" cy="428" r="14" fill="#facc15"/>
+                <text x="595" y="478" font-family="sans-serif" font-weight="bold" font-size="13" fill="#9d174d" text-anchor="middle">1. Toma cuchara • 2. Saca piedritas • 3. Empaca</text>
+            </svg>
+        `);
+
+        // CATÁLOGO COMPLETO CON TODOS LOS PRODUCTOS REALES DE TU PDF (87 PÁGINAS)
+        const DEFAULT_PRODUCTS = [
+            // ==========================================
+            // 1. PELUCHES (Páginas 2 a 6 del PDF)
+            // ==========================================
+            {
+                id: 'pel-1',
+                name: 'Peluche Hello Kitty Overol Rosa y Moño Fucsia',
+                category: 'Peluches',
+                price: 42000,
+                desc: 'Tierno peluche de Hello Kitty blanco súper suave con overol rosa, botones amarillos y lazo fucsia.',
+                image: svgData(`
+                    <ellipse cx="200" cy="335" rx="75" ry="16" fill="rgba(236,72,153,0.18)"/>
+                    <ellipse cx="152" cy="312" rx="26" ry="20" fill="#ffffff" stroke="#f9a8d4" stroke-width="3"/>
+                    <ellipse cx="248" cy="312" rx="26" ry="20" fill="#ffffff" stroke="#f9a8d4" stroke-width="3"/>
+                    <path d="M142 215 L258 215 L270 305 Q200 322 130 305 Z" fill="#f472b6" stroke="#db2777" stroke-width="3"/>
+                    <rect x="165" y="198" width="16" height="32" rx="6" fill="#f472b6" stroke="#db2777" stroke-width="2"/>
+                    <rect x="219" y="198" width="16" height="32" rx="6" fill="#f472b6" stroke="#db2777" stroke-width="2"/>
+                    <circle cx="173" cy="222" r="6" fill="#facc15"/>
+                    <circle cx="227" cy="222" r="6" fill="#facc15"/>
+                    <ellipse cx="122" cy="245" rx="22" ry="16" fill="#ffffff" stroke="#f9a8d4" stroke-width="3"/>
+                    <ellipse cx="278" cy="245" rx="22" ry="16" fill="#ffffff" stroke="#f9a8d4" stroke-width="3"/>
+                    <polygon points="138,95 168,125 132,145" fill="#ffffff" stroke="#f9a8d4" stroke-width="3"/>
+                    <polygon points="262,95 232,125 268,145" fill="#ffffff" stroke="#f9a8d4" stroke-width="3"/>
+                    <ellipse cx="200" cy="158" rx="74" ry="56" fill="#ffffff" stroke="#f9a8d4" stroke-width="3"/>
+                    <ellipse cx="172" cy="162" rx="6" ry="8" fill="#18181b"/>
+                    <ellipse cx="228" cy="162" rx="6" ry="8" fill="#18181b"/>
+                    <ellipse cx="200" cy="176" rx="9" ry="6" fill="#facc15"/>
+                    <line x1="112" y1="152" x2="142" y2="156" stroke="#3f3f46" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="110" y1="168" x2="140" y2="168" stroke="#3f3f46" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="258" y1="156" x2="288" y2="152" stroke="#3f3f46" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="260" y1="168" x2="290" y2="168" stroke="#3f3f46" stroke-width="3" stroke-linecap="round"/>
+                    <ellipse cx="236" cy="112" rx="18" ry="14" fill="#ec4899" transform="rotate(20 236 112)"/>
+                    <ellipse cx="264" cy="124" rx="18" ry="14" fill="#ec4899" transform="rotate(20 264 124)"/>
+                    <circle cx="250" cy="118" r="9" fill="#db2777"/>
+                `, '#fce7f3', '#fbcfe8')
+            },
+            {
+                id: 'pel-2',
+                name: 'Peluche Hello Kitty Vestido Azul y Fresita',
+                category: 'Peluches',
+                price: 42000,
+                desc: 'Peluche de Hello Kitty edición especial con vestido azul celeste, fresita bordada y moño brillante.',
+                image: svgData(`
+                    <ellipse cx="200" cy="335" rx="75" ry="16" fill="rgba(14,165,233,0.18)"/>
+                    <ellipse cx="152" cy="312" rx="26" ry="20" fill="#ffffff" stroke="#7dd3fc" stroke-width="3"/>
+                    <ellipse cx="248" cy="312" rx="26" ry="20" fill="#ffffff" stroke="#7dd3fc" stroke-width="3"/>
+                    <path d="M142 212 L258 212 L274 305 Q200 322 126 305 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="3"/>
+                    <path d="M192 252 Q200 245 208 252 Q212 268 200 278 Q188 268 192 252 Z" fill="#f43f5e"/>
+                    <path d="M194 248 L200 253 L206 248 Z" fill="#22c55e"/>
+                    <ellipse cx="122" cy="245" rx="22" ry="16" fill="#ffffff" stroke="#7dd3fc" stroke-width="3"/>
+                    <ellipse cx="278" cy="245" rx="22" ry="16" fill="#ffffff" stroke="#7dd3fc" stroke-width="3"/>
+                    <polygon points="138,95 168,125 132,145" fill="#ffffff" stroke="#7dd3fc" stroke-width="3"/>
+                    <polygon points="262,95 232,125 268,145" fill="#ffffff" stroke="#7dd3fc" stroke-width="3"/>
+                    <ellipse cx="200" cy="158" rx="74" ry="56" fill="#ffffff" stroke="#7dd3fc" stroke-width="3"/>
+                    <ellipse cx="172" cy="162" rx="6" ry="8" fill="#18181b"/>
+                    <ellipse cx="228" cy="162" rx="6" ry="8" fill="#18181b"/>
+                    <ellipse cx="200" cy="176" rx="9" ry="6" fill="#facc15"/>
+                    <ellipse cx="236" cy="112" rx="18" ry="14" fill="#f43f5e" transform="rotate(20 236 112)"/>
+                    <ellipse cx="264" cy="124" rx="18" ry="14" fill="#f43f5e" transform="rotate(20 264 124)"/>
+                    <circle cx="250" cy="118" r="9" fill="#be123c"/>
+                `, '#e0f2fe', '#bae6fd')
+            },
+            {
+                id: 'pel-3',
+                name: 'Bolso de Felpa Cinnamoroll Blanco',
+                category: 'Peluches',
+                price: 52000,
+                desc: 'Suave bolso tipo peluche blanco con carita bordada de Cinnamoroll, orejitas largas y cierres celestes.',
+                image: svgData(`
+                    <path d="M135 155 Q200 75 265 155" fill="none" stroke="#93c5fd" stroke-width="10" stroke-linecap="round"/>
+                    <path d="M128 195 Q62 215 74 268 Q94 282 135 232 Z" fill="#ffffff" stroke="#93c5fd" stroke-width="3"/>
+                    <path d="M272 195 Q338 215 326 268 Q306 282 265 232 Z" fill="#ffffff" stroke="#93c5fd" stroke-width="3"/>
+                    <ellipse cx="200" cy="215" rx="84" ry="62" fill="#ffffff" stroke="#93c5fd" stroke-width="3"/>
+                    <ellipse cx="168" cy="208" rx="9" ry="12" fill="#3b82f6"/>
+                    <ellipse cx="232" cy="208" rx="9" ry="12" fill="#3b82f6"/>
+                    <ellipse cx="152" cy="226" rx="12" ry="7" fill="#fbcfe8"/>
+                    <ellipse cx="248" cy="226" rx="12" ry="7" fill="#fbcfe8"/>
+                    <path d="M188 224 Q194 232 200 224 Q206 232 212 224" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+                    <polygon points="175,248 200,258 225,248 225,268 200,258 175,268" fill="#60a5fa"/>
+                `, '#eff6ff', '#dbeafe')
+            },
+            {
+                id: 'pel-4',
+                name: 'Bolso Bandolera de Peluche Pompompurin Amarillo',
+                category: 'Peluches',
+                price: 48000,
+                desc: 'Bolso cruzado de felpa amarilla ultra suave con orejitas de Pompompurin y boina café.',
+                image: svgData(`
+                    <path d="M140 155 Q200 78 260 155" fill="none" stroke="#eab308" stroke-width="11" stroke-linecap="round"/>
+                    <path d="M128 175 Q85 215 98 252 Q118 256 136 210 Z" fill="#fde047" stroke="#eab308" stroke-width="3"/>
+                    <path d="M272 175 Q315 215 302 252 Q282 256 264 210 Z" fill="#fde047" stroke="#eab308" stroke-width="3"/>
+                    <rect x="122" y="148" width="156" height="135" rx="44" fill="#fde047" stroke="#eab308" stroke-width="3"/>
+                    <ellipse cx="200" cy="148" rx="38" ry="12" fill="#78350f"/>
+                    <rect x="196" y="132" width="8" height="10" rx="3" fill="#78350f"/>
+                    <circle cx="174" cy="202" r="6" fill="#451a03"/>
+                    <circle cx="226" cy="202" r="6" fill="#451a03"/>
+                    <path d="M190 214 Q195 222 200 214 Q205 222 210 214" fill="none" stroke="#451a03" stroke-width="3" stroke-linecap="round"/>
+                `, '#fef9c3', '#fef08a')
+            },
+
+            // ==========================================
+            // 2. PERFUMES (Páginas 6, 24, 54 a 65 del PDF)
+            // ==========================================
+            {
+                id: 'per-yara',
+                name: 'Perfume Yara Lattafa Rosa (Árabe Dulce)',
+                category: 'Perfumes',
+                price: 95000,
+                desc: 'Fragancia árabe viral con notas cremosas de vainilla, orquídea, frutas tropicales y almizcle dulce.',
+                image: svgData(`
+                    <rect x="138" y="122" width="124" height="205" rx="26" fill="#f9a8d4" stroke="#d4af37" stroke-width="5"/>
+                    <rect x="150" y="134" width="100" height="181" rx="18" fill="#fbcfe8"/>
+                    <rect x="164" y="68" width="72" height="54" rx="12" fill="#f472b6" stroke="#d4af37" stroke-width="4"/>
+                    <rect x="158" y="114" width="84" height="12" rx="4" fill="#d4af37"/>
+                    <path d="M142 165 L258 165 M142 282 L258 282" stroke="#d4af37" stroke-width="4"/>
+                    <text x="200" y="218" font-family="serif" font-weight="bold" font-size="28" fill="#831843" text-anchor="middle">YARA</text>
+                    <text x="200" y="242" font-family="sans-serif" font-weight="bold" font-size="12" fill="#9d174d" text-anchor="middle">LATTAFA</text>
+                `, '#fce7f3', '#fbcfe8')
+            },
+            {
+                id: 'per-lilipink',
+                name: 'Body Mist Lili Pink Watermelon & Mango (200ml)',
+                category: 'Perfumes',
+                price: 28000,
+                desc: 'Splash corporal refrescante de sandía y mango dulce de Lili Pink, ideal para usar todos los días.',
+                image: svgData(`
+                    <rect x="152" y="125" width="96" height="205" rx="20" fill="#fb7185" stroke="#e11d48" stroke-width="2"/>
+                    <rect x="170" y="75" width="60" height="50" rx="8" fill="#f43f5e"/>
+                    <rect x="162" y="155" width="76" height="130" rx="12" fill="rgba(255,255,255,0.22)"/>
+                    <text x="200" y="202" font-family="sans-serif" font-weight="900" font-size="18" fill="#ffffff" text-anchor="middle">Lili Pink</text>
+                    <text x="200" y="224" font-family="sans-serif" font-weight="bold" font-size="11" fill="#ffe4e6" text-anchor="middle">WATERMELON</text>
+                    <text x="200" y="238" font-family="sans-serif" font-weight="bold" font-size="11" fill="#fef08a" text-anchor="middle">&amp; MANGO</text>
+                `, '#ffe4e6', '#fecdd3')
+            },
+            {
+                id: 'per-soylatina',
+                name: 'Colonia Soy Latina Yanbal (200ml)',
+                category: 'Perfumes',
+                price: 42000,
+                desc: 'Colonia corporal Yanbal con notas florales vibrantes y frescas de larga duración.',
+                image: svgData(`
+                    <rect x="152" y="120" width="96" height="208" rx="24" fill="#f472b6"/>
+                    <rect x="174" y="76" width="52" height="44" rx="10" fill="#ec4899"/>
+                    <text x="200" y="205" font-family="serif" font-weight="bold" font-size="22" fill="#ffffff" text-anchor="middle">Soy</text>
+                    <text x="200" y="228" font-family="serif" font-weight="bold" font-size="22" fill="#ffffff" text-anchor="middle">Latina</text>
+                    <text x="200" y="256" font-family="sans-serif" font-weight="bold" font-size="11" fill="#fce7f3" text-anchor="middle">YANBAL</text>
+                `, '#fce7f3', '#f9a8d4')
+            },
+            {
+                id: 'per-dancing',
+                name: 'Perfume Dancing Cyzone',
+                category: 'Perfumes',
+                price: 38000,
+                desc: 'Fragancia juvenil y energética con toques cítricos y florales frescos.',
+                image: svgData(`
+                    <circle cx="200" cy="225" r="82" fill="#67e8f9" stroke="#06b6d4" stroke-width="3"/>
+                    <rect x="178" y="110" width="44" height="36" rx="10" fill="#0891b2"/>
+                    <text x="200" y="225" font-family="sans-serif" font-weight="900" font-size="20" fill="#164e63" text-anchor="middle">Dancing</text>
+                    <text x="200" y="246" font-family="sans-serif" font-weight="bold" font-size="12" fill="#155e75" text-anchor="middle">cyzone</text>
+                `, '#ecfeff', '#cffafe')
+            },
+            {
+                id: 'per-minichics',
+                name: 'Colonia Mini Chics Ésika con Estrellas (120ml)',
+                category: 'Perfumes',
+                price: 32000,
+                desc: 'Colonia dulce con chispeantes estrellas decorativas en su interior, aroma tierno y delicado.',
+                image: svgData(`
+                    <rect x="150" y="128" width="100" height="195" rx="26" fill="#f9a8d4" stroke="#f472b6" stroke-width="2"/>
+                    <rect x="174" y="84" width="52" height="44" rx="10" fill="#ec4899"/>
+                    <text x="172" y="165" font-size="16">⭐</text><text x="222" y="175" font-size="14">✨</text><text x="175" y="285" font-size="15">⭐</text>
+                    <text x="200" y="218" font-family="sans-serif" font-weight="900" font-size="18" fill="#831843" text-anchor="middle">Mini Chics</text>
+                    <text x="200" y="240" font-family="sans-serif" font-weight="bold" font-size="12" fill="#9d174d" text-anchor="middle">ésika</text>
+                `, '#fdf2f8', '#fce7f3')
+            },
+            {
+                id: 'per-arrurru',
+                name: 'Colonia Body Splash Arrurrú (250ml)',
+                category: 'Perfumes',
+                price: 25000,
+                desc: 'Colonia suave y fresca libre de parabenos y colorantes, con aroma limpio y tierno.',
+                image: svgData(`
+                    <rect x="148" y="122" width="104" height="202" rx="26" fill="#bae6fd" stroke="#38bdf8" stroke-width="2"/>
+                    <rect x="174" y="80" width="52" height="42" rx="12" fill="#0284c7"/>
+                    <text x="200" y="215" font-family="sans-serif" font-weight="900" font-size="20" fill="#0369a1" text-anchor="middle">Arrurrú</text>
+                    <text x="200" y="238" font-family="sans-serif" font-weight="bold" font-size="12" fill="#0284c7" text-anchor="middle">Body Splash</text>
+                `, '#f0f9ff', '#e0f2fe')
+            },
+            {
+                id: 'per-belamine',
+                name: 'Perfume Bela Mine & Perfumes Kawaii (Miss Pink / Lovely Girl)',
+                category: 'Perfumes',
+                price: 38000,
+                desc: 'Fragancias dulces florales en frascos coleccionables (Bela Mine, Miss Pink, Sweet Love, Dream Glow).',
+                image: svgData(`
+                    <polygon points="145,142 255,142 272,205 240,315 160,315 128,205" fill="#f472b6" stroke="#db2777" stroke-width="2"/>
+                    <rect x="182" y="88" width="36" height="54" rx="8" fill="#d4af37"/>
+                    <text x="200" y="222" font-family="sans-serif" font-weight="900" font-size="18" fill="#ffffff" text-anchor="middle">Bela Mine</text>
+                    <text x="200" y="242" font-family="sans-serif" font-size="11" fill="#fce7f3" text-anchor="middle">Eau de Parfum</text>
+                `, '#fce7f3', '#fbcfe8')
+            },
+            {
+                id: 'per-fresh',
+                name: 'Perfume Roll-On / Spray Bolsillo Fresh Tapa Dorada',
+                category: 'Perfumes',
+                price: 18000,
+                desc: 'Perfume portátil estilo vintage con tapa metálica dorada para llevar siempre en la cartera.',
+                image: svgData(`
+                    <rect x="170" y="132" width="60" height="196" rx="14" fill="#fef3c7" stroke="#d4af37" stroke-width="3"/>
+                    <rect x="170" y="72" width="60" height="60" rx="10" fill="#d4af37"/>
+                    <text x="200" y="228" font-family="serif" font-weight="bold" font-size="17" fill="#78350f" text-anchor="middle">FRESH</text>
+                `, '#fefce8', '#fef3c7')
+            },
+
+            // ==========================================
+            // 3. HEBILLAS (Página 1 del PDF + Kawaii)
+            // ==========================================
+            {
+                id: 'heb-flor',
+                name: 'Pinza / Hebilla Flor Margarita Nacarada',
+                category: 'Hebillas',
+                price: 10000,
+                desc: 'Hermosa hebilla en forma de margarita con pétalos nacarados y centro dorado, tal como en la foto principal.',
+                image: svgData(`
+                    <ellipse cx="200" cy="128" rx="22" ry="48" fill="#ffffff" stroke="#fde68a" stroke-width="3"/>
+                    <ellipse cx="200" cy="272" rx="22" ry="48" fill="#ffffff" stroke="#fde68a" stroke-width="3"/>
+                    <ellipse cx="128" cy="200" rx="48" ry="22" fill="#ffffff" stroke="#fde68a" stroke-width="3"/>
+                    <ellipse cx="272" cy="200" rx="48" ry="22" fill="#ffffff" stroke="#fde68a" stroke-width="3"/>
+                    <ellipse cx="148" cy="148" rx="22" ry="44" fill="#fffbeb" stroke="#fde68a" stroke-width="2" transform="rotate(-45 148 148)"/>
+                    <ellipse cx="252" cy="148" rx="22" ry="44" fill="#fffbeb" stroke="#fde68a" stroke-width="2" transform="rotate(45 252 148)"/>
+                    <ellipse cx="148" cy="252" rx="22" ry="44" fill="#fffbeb" stroke="#fde68a" stroke-width="2" transform="rotate(45 148 252)"/>
+                    <ellipse cx="252" cy="252" rx="22" ry="44" fill="#fffbeb" stroke="#fde68a" stroke-width="2" transform="rotate(-45 252 252)"/>
+                    <circle cx="200" cy="200" r="32" fill="#f59e0b" stroke="#d97706" stroke-width="3"/>
+                    <circle cx="192" cy="192" r="8" fill="#fef08a"/>
+                `, '#fef3c7', '#fde68a')
+            },
+            {
+                id: 'heb-set',
+                name: 'Set de Hebillas Perlas y Mariposas Kawaii',
+                category: 'Hebillas',
+                price: 14000,
+                desc: 'Pasadores y pinzas decorativas en tonos pastel y perlas que sujetan el cabello sin maltratarlo.',
+                image: svgData(`
+                    <rect x="105" y="145" width="190" height="28" rx="14" fill="#d4af37"/>
+                    <circle cx="135" cy="159" r="11" fill="#ffffff"/><circle cx="178" cy="159" r="11" fill="#ffffff"/>
+                    <circle cx="222" cy="159" r="11" fill="#ffffff"/><circle cx="265" cy="159" r="11" fill="#ffffff"/>
+                    <rect x="105" y="218" width="190" height="28" rx="14" fill="#f472b6"/>
+                    <circle cx="155" cy="232" r="10" fill="#fce7f3"/><circle cx="245" cy="232" r="10" fill="#fce7f3"/>
+                `, '#fce7f3', '#fbcfe8')
+            },
+
+            // ==========================================
+            // 4. GLOSSES (Páginas 11, 12, 13, 27, 29, 30, 33 a 41)
+            // ==========================================
+            {
+                id: 'glo-barbie',
+                name: 'Brillo Labial Barbie x Trendy (Tapa Fucsia)',
+                category: 'Glosses',
+                price: 18000,
+                desc: 'Lip gloss oficial colección Barbie x Trendy en tonos nude y rosa brillante con acabado espejo.',
+                image: svgData(`
+                    <rect x="168" y="145" width="64" height="182" rx="12" fill="#f472b6" stroke="#db2777" stroke-width="2"/>
+                    <rect x="168" y="72" width="64" height="73" rx="10" fill="#ec4899"/>
+                    <text x="200" y="242" font-family="serif" font-style="italic" font-weight="bold" font-size="22" fill="#ffffff" text-anchor="middle">Barbie</text>
+                `, '#fce7f3', '#f9a8d4')
+            },
+            {
+                id: 'glo-alice',
+                name: 'Lip Gloss Llavero Disney Alice in Wonderland',
+                category: 'Glosses',
+                price: 20000,
+                desc: 'Brillo labial con tapa metálica morada y gancho tipo llavero edición Alicia en el País de las Maravillas.',
+                image: svgData(`
+                    <circle cx="200" cy="56" r="14" fill="none" stroke="#94a3b8" stroke-width="4"/>
+                    <rect x="165" y="145" width="70" height="175" rx="14" fill="#e9d5ff" stroke="#a855f7" stroke-width="2"/>
+                    <rect x="165" y="76" width="70" height="69" rx="10" fill="#9333ea"/>
+                    <text x="200" y="232" font-family="serif" font-weight="bold" font-size="18" fill="#581c87" text-anchor="middle">ALICE</text>
+                `, '#f3e8ff', '#e9d5ff')
+            },
+            {
+                id: 'glo-holo',
+                name: 'Lip Gloss Holográfico Efecto Cristal',
+                category: 'Glosses',
+                price: 14000,
+                desc: 'Brillo labial hidratante con envase de letras holográficas iridiscentes que deja acabado luminoso.',
+                image: svgData(`
+                    <rect x="162" y="145" width="76" height="180" rx="14" fill="#f5f5f4" stroke="#a8a29e" stroke-width="2"/>
+                    <rect x="164" y="72" width="72" height="73" rx="10" fill="#d6d3d1"/>
+                    <text x="200" y="236" font-family="sans-serif" font-weight="900" font-size="21" fill="#ec4899" text-anchor="middle">HOLO</text>
+                    <text x="200" y="258" font-family="sans-serif" font-weight="bold" font-size="14" fill="#8b5cf6" text-anchor="middle">GLOSS</text>
+                `, '#f3e8ff', '#e0e7ff')
+            },
+            {
+                id: 'glo-carrusel',
+                name: 'Gloss Hidratante Caballito Carrusel Kawaii',
+                category: 'Glosses',
+                price: 15000,
+                desc: 'Brillo labial en tubo rosa con tierno diseño de caballito de carrusel y aroma dulce.',
+                image: svgData(`
+                    <rect x="142" y="80" width="116" height="158" rx="10" fill="#f9a8d4"/>
+                    <ellipse cx="200" cy="168" rx="34" ry="20" fill="#fffbeb"/>
+                    <text x="200" y="110" font-family="sans-serif" font-weight="900" font-size="14" fill="#be185d" text-anchor="middle">CAROUSEL</text>
+                    <rect x="150" y="238" width="100" height="86" rx="12" fill="#db2777"/>
+                `, '#ffe4e6', '#fbcfe8')
+            },
+            {
+                id: 'glo-popart',
+                name: 'Lip Gloss Pop Art Tapa Dorada',
+                category: 'Glosses',
+                price: 14000,
+                desc: 'Brillo labial juvenil con ilustración estilo cómic y tapa metálica dorada.',
+                image: svgData(`
+                    <rect x="168" y="145" width="64" height="180" rx="12" fill="#f472b6"/>
+                    <rect x="168" y="72" width="64" height="73" rx="10" fill="#d4af37"/>
+                    <circle cx="200" cy="225" r="22" fill="#fde047"/>
+                    <text x="200" y="230" font-family="sans-serif" font-weight="900" font-size="12" fill="#be123c" text-anchor="middle">POP!</text>
+                `, '#fce7f3', '#fef3c7')
+            },
+            {
+                id: 'glo-magic',
+                name: 'Lip Oil / Gloss Mágico Miel & Frutas "MAGIC"',
+                category: 'Glosses',
+                price: 15000,
+                desc: 'Aceite labial hidratante con envase transparente que aporta brillo jugoso.',
+                image: svgData(`
+                    <rect x="158" y="138" width="84" height="182" rx="24" fill="#fda4af"/>
+                    <rect x="164" y="78" width="72" height="60" rx="24" fill="#fb7185"/>
+                    <text x="200" y="235" font-family="sans-serif" font-weight="900" font-size="20" fill="#ffffff" text-anchor="middle">MAGIC</text>
+                `, '#ffe4e6', '#fecdd3')
+            },
+            {
+                id: 'glo-cutecolor',
+                name: 'Gloss & Tinta My Melody "Cute Color"',
+                category: 'Glosses',
+                price: 15000,
+                desc: 'Brillo labial kawaii con ilustración de conejita rosa y tono cereza translúcido.',
+                image: svgData(`
+                    <rect x="168" y="140" width="64" height="180" rx="14" fill="#f43f5e"/>
+                    <rect x="168" y="76" width="64" height="64" rx="14" fill="#fbcfe8"/>
+                    <text x="200" y="235" font-family="sans-serif" font-weight="bold" font-size="15" fill="#ffffff" text-anchor="middle">Cute Color</text>
+                `, '#fce7f3', '#fbcfe8')
+            },
+            {
+                id: 'glo-vitu',
+                name: 'Brillo Labial Cremoso Vittú Tapa Blanca',
+                category: 'Glosses',
+                price: 16000,
+                desc: 'Brillo hidratante con extractos naturales de la marca Vittú en tono coral rosado.',
+                image: svgData(`
+                    <rect x="168" y="145" width="64" height="180" rx="12" fill="#fb7185"/>
+                    <rect x="168" y="72" width="64" height="73" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+                    <text x="200" y="238" font-family="sans-serif" font-weight="900" font-size="19" fill="#ffffff" text-anchor="middle">Vittú</text>
+                `, '#ffe4e6', '#fecdd3')
+            },
+            {
+                id: 'glo-cyplay',
+                name: 'Brillo Labial Hidratante Cyplay Blanco & Fucsia',
+                category: 'Glosses',
+                price: 15000,
+                desc: 'Gloss con aplicador suave y aroma frutal que deja los labios suaves y brillantes.',
+                image: svgData(`
+                    <rect x="166" y="135" width="68" height="185" rx="18" fill="#f472b6"/>
+                    <rect x="172" y="78" width="56" height="57" rx="12" fill="#ffffff"/>
+                    <text x="200" y="230" font-family="sans-serif" font-weight="bold" font-size="17" fill="#ffffff" text-anchor="middle">cyplay</text>
+                `, '#fce7f3', '#fbcfe8')
+            },
+
+            // ==========================================
+            // 5. LABIALES (Páginas 14, 25, 26, 28, 31, 32, 36, 38, 42, 46, 50)
+            // ==========================================
+            {
+                id: 'lab-y',
+                name: 'Labial Cremoso Clásico Edición Negra "Y"',
+                category: 'Labiales',
+                price: 16000,
+                desc: 'Labial en barra de cobertura uniforme y textura cremosa hidratante con empaque negro.',
+                image: svgData(`
+                    <rect x="168" y="145" width="64" height="180" rx="12" fill="#18181b"/>
+                    <rect x="168" y="72" width="64" height="73" rx="10" fill="#27272a"/>
+                    <text x="200" y="242" font-family="sans-serif" font-weight="bold" font-size="36" fill="#ffffff" text-anchor="middle">Y</text>
+                `, '#f4f4f5', '#e4e4e7')
+            },
+            {
+                id: 'lab-karite',
+                name: 'Labial Líquido Matte Karité Velvet Lipgloss',
+                category: 'Labiales',
+                price: 16000,
+                desc: 'Labial líquido de acabado terciopelo suave y alta pigmentación de la línea Karité.',
+                image: svgData(`
+                    <rect x="168" y="145" width="64" height="180" rx="14" fill="#e11d48"/>
+                    <rect x="168" y="72" width="64" height="73" rx="10" fill="#f43f5e"/>
+                    <text x="200" y="238" font-family="serif" font-weight="bold" font-size="19" fill="#ffffff" text-anchor="middle">Karité</text>
+                `, '#ffe4e6', '#fecdd3')
+            },
+            {
+                id: 'lab-vinyl',
+                name: 'Labial Líquido Larga Duración "VINYL" Vino / Terracota',
+                category: 'Labiales',
+                price: 18000,
+                desc: 'Labial cuadrado efecto vinilo de color intenso y fijación prolongada sin resecar.',
+                image: svgData(`
+                    <rect x="162" y="145" width="76" height="180" rx="10" fill="#881337"/>
+                    <rect x="162" y="72" width="76" height="73" rx="10" fill="#9f1239"/>
+                    <text x="200" y="238" font-family="sans-serif" font-weight="900" font-size="20" fill="#fda4af" text-anchor="middle">VINYL</text>
+                `, '#ffe4e6', '#fecdd3')
+            },
+            {
+                id: 'lab-rimocoo',
+                name: 'Tinta & Labial Kawaii Rimocoo Corazón',
+                category: 'Labiales',
+                price: 15000,
+                desc: 'Labial coreano/kawaii de textura ligera tipo mousse con tierno diseño en el envase.',
+                image: svgData(`
+                    <rect x="168" y="145" width="64" height="180" rx="16" fill="#fb7185"/>
+                    <rect x="168" y="78" width="64" height="67" rx="12" fill="#ffe4e6"/>
+                    <text x="200" y="238" font-family="sans-serif" font-weight="bold" font-size="15" fill="#ffffff" text-anchor="middle">Rimocoo</text>
+                `, '#fff1f2', '#ffe4e6')
+            },
+            {
+                id: 'lab-glitter',
+                name: 'Labial Barra Mágica Glitter & Hidratante Rosa',
+                category: 'Labiales',
+                price: 15000,
+                desc: 'Barra labial con destellos nacarados y tapa translúcida rosa que deja un tono natural personalizado.',
+                image: svgData(`
+                    <rect x="168" y="155" width="64" height="170" rx="12" fill="#e2e8f0"/>
+                    <rect x="168" y="72" width="64" height="83" rx="12" fill="#f9a8d4"/>
+                    <circle cx="200" cy="238" r="18" fill="#f472b6"/>
+                `, '#fce7f3', '#fbcfe8')
+            },
+            {
+                id: 'lab-tapa-dorada',
+                name: 'Labial Líquido Rojo Cereza Tapa Dorada',
+                category: 'Labiales',
+                price: 16000,
+                desc: 'Tono rojo intenso de cobertura total con aplicador preciso y elegante tapa dorada.',
+                image: svgData(`
+                    <rect x="168" y="145" width="64" height="180" rx="12" fill="#be123c"/>
+                    <rect x="168" y="72" width="64" height="73" rx="10" fill="#d4af37"/>
+                `, '#ffe4e6', '#fecdd3')
+            },
+
+            // ==========================================
+            // 6. BLUSHES (Páginas 7, 8, 9, 10, 17, 20, 21, 32, 48, 49)
+            // ==========================================
+            {
+                id: 'blu-1',
+                name: 'Rubor Llavero Corazón "Mia Blush" + Dije Osito',
+                category: 'Blushes',
+                price: 16000,
+                desc: 'Rubor compacto en forma de corazón translúcido con cadena rosa de bolitas y dije coleccionable.',
+                image: svgData(`
+                    <path d="M135 125 Q110 85 155 75 Q185 75 170 120" fill="none" stroke="#f472b6" stroke-width="5" stroke-dasharray="4 4"/>
+                    <circle cx="118" cy="112" r="14" fill="#d97706"/>
+                    <path d="M200 138 C166 104 112 126 112 178 C112 234 200 290 200 290 C200 290 288 234 288 178 C288 126 234 104 200 138 Z" fill="#f9a8d4" stroke="#f472b6" stroke-width="5"/>
+                    <text x="200" y="200" font-family="sans-serif" font-weight="900" font-size="22" fill="#ffffff" text-anchor="middle">MIA BLUSH</text>
+                `, '#ffe4e6', '#fecdd3')
+            },
+            {
+                id: 'blu-2',
+                name: 'Rubor en Barra Cremoso "LOOK" Terracota',
+                category: 'Blushes',
+                price: 18000,
+                desc: 'Rubor en stick de textura cremosa y fácil difuminado, tono coral terracota para mejillas y labios.',
+                image: svgData(`
+                    <rect x="158" y="195" width="84" height="122" rx="14" fill="#18181b"/>
+                    <text x="200" y="268" font-family="sans-serif" font-weight="900" font-size="22" fill="#ffffff" text-anchor="middle">LOOK</text>
+                    <rect x="158" y="90" width="84" height="110" rx="16" fill="#c2410c"/>
+                `, '#ffedd5', '#fed7aa')
+            },
+            {
+                id: 'blu-3',
+                name: 'Rubor Líquido "Mocmallure Color Bloom"',
+                category: 'Blushes',
+                price: 22000,
+                desc: 'Rubor líquido de acabado aterciopelado con detalle dorado en el envase y alta pigmentación.',
+                image: svgData(`
+                    <rect x="152" y="145" width="96" height="182" rx="14" fill="#f4acb7"/>
+                    <rect x="152" y="138" width="96" height="16" fill="#d4af37"/>
+                    <rect x="152" y="76" width="96" height="62" rx="12" fill="#f4acb7"/>
+                    <text x="200" y="235" font-family="sans-serif" font-weight="bold" font-size="16" fill="#5c3a42" text-anchor="middle">Mocmallure</text>
+                `, '#ffe4e6', '#fbcfe8')
+            },
+            {
+                id: 'blu-4',
+                name: 'Rubor Compacto Fucsia con Espejo Interno',
+                category: 'Blushes',
+                price: 15000,
+                desc: 'Estuche compacto fucsia práctico para llevar en el bolso, incluye espejo interno y tono rosa natural.',
+                image: svgData(`
+                    <circle cx="200" cy="212" r="88" fill="#db2777"/>
+                    <circle cx="200" cy="212" r="68" fill="#27272a"/>
+                    <circle cx="200" cy="212" r="56" fill="#e17a8c"/>
+                `, '#fce7f3', '#f9a8d4')
+            },
+            {
+                id: 'blu-barbie',
+                name: 'Paleta Rubores & Sombras Barbie x Trendy',
+                category: 'Blushes',
+                price: 28000,
+                desc: 'Paleta compacta fucsia colección oficial Barbie x Trendy con 5 tonos satinados y matte.',
+                image: svgData(`
+                    <rect x="142" y="80" width="116" height="240" rx="16" fill="#ec4899" stroke="#be185d" stroke-width="2"/>
+                    <rect x="158" y="102" width="84" height="40" rx="8" fill="#f472b6"/>
+                    <rect x="158" y="152" width="84" height="40" rx="8" fill="#be185d"/>
+                    <rect x="158" y="202" width="84" height="40" rx="8" fill="#fb7185"/>
+                    <rect x="158" y="252" width="84" height="40" rx="8" fill="#f9a8d4"/>
+                `, '#fce7f3', '#fbcfe8')
+            },
+            {
+                id: 'blu-stick-pink',
+                name: 'Blush Lipstick 2 en 1 Rosa Pastel',
+                category: 'Blushes',
+                price: 17000,
+                desc: 'Barra cremosa multifunción para dar color rosado natural en mejillas y labios.',
+                image: svgData(`
+                    <rect x="158" y="100" width="84" height="215" rx="20" fill="#fbcfe8" stroke="#f472b6" stroke-width="3"/>
+                    <text x="200" y="205" font-family="sans-serif" font-weight="900" font-size="18" fill="#be185d" text-anchor="middle">BLUSH</text>
+                    <text x="200" y="228" font-family="sans-serif" font-weight="bold" font-size="15" fill="#db2777" text-anchor="middle">LIPSTICK</text>
+                `, '#fdf2f8', '#fce7f3')
+            },
+            {
+                id: 'blu-rebelgirl',
+                name: 'Corrector & Iluminador Líquido "Rebel Girl"',
+                category: 'Blushes',
+                price: 18000,
+                desc: 'Corrector líquido de alta cobertura con tapa lila decorada con corazones kawaii.',
+                image: svgData(`
+                    <rect x="168" y="145" width="64" height="180" rx="12" fill="#e7c697"/>
+                    <rect x="168" y="72" width="64" height="73" rx="10" fill="#c084fc"/>
+                    <text x="200" y="238" font-family="serif" font-weight="bold" font-size="16" fill="#581c87" text-anchor="middle">Rebel Girl</text>
+                `, '#f3e8ff', '#e9d5ff')
+            },
+            {
+                id: 'blu-contour',
+                name: 'Contorno / Bronzer en Barra "STUDIO" Café',
+                category: 'Blushes',
+                price: 18000,
+                desc: 'Barra cremosa tono bronceado cálido para perfilar el rostro fácilmente.',
+                image: svgData(`
+                    <rect x="158" y="195" width="84" height="122" rx="14" fill="#18181b"/>
+                    <text x="200" y="268" font-family="sans-serif" font-weight="900" font-size="20" fill="#ffffff" text-anchor="middle">STUDIO</text>
+                    <rect x="158" y="90" width="84" height="110" rx="16" fill="#92400e"/>
+                `, '#fef3c7', '#fde68a')
+            },
+
+            // ==========================================
+            // 7. DELINEADORES (Páginas 15, 18 del PDF)
+            // ==========================================
+            {
+                id: 'del-1',
+                name: 'Delineador Líquido Negro Intenso "Cyplay"',
+                category: 'Delineadores',
+                price: 22000,
+                desc: 'Delineador líquido de color negro profundo y secado rápido para trazos precisos todo el día.',
+                image: svgData(`
+                    <rect x="172" y="72" width="56" height="256" rx="10" fill="#09090b"/>
+                    <text x="200" y="265" font-family="sans-serif" font-weight="bold" font-size="20" fill="#e4e4e7" text-anchor="middle" transform="rotate(-90 200 265)">cyplay</text>
+                `, '#f1f5f9', '#e2e8f0')
+            },
+            {
+                id: 'del-2',
+                name: 'Delineador Líquido Punta Fina Ésika Blanco & Negro',
+                category: 'Delineadores',
+                price: 19000,
+                desc: 'Pincel de alta precisión de la marca Ésika resistente al agua para delineados finos o dramáticos.',
+                image: svgData(`
+                    <rect x="180" y="185" width="40" height="140" rx="8" fill="#18181b"/>
+                    <rect x="182" y="72" width="36" height="113" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+                    <text x="200" y="275" font-family="sans-serif" font-weight="bold" font-size="20" fill="#ffffff" text-anchor="middle">é</text>
+                `, '#f8fafc', '#e2e8f0')
+            },
+
+            // ==========================================
+            // 8. PESTAÑINA (Páginas 16, 19, 22, 23 del PDF)
+            // ==========================================
+            {
+                id: 'pes-harley',
+                name: 'Pestañina Edición Especial Essence "Harley Quinn"',
+                category: 'Pestañina',
+                price: 26000,
+                desc: 'Máscara de pestañas edición limitada Essence Harley Quinn XOXO con efecto volumen y color intenso.',
+                image: svgData(`
+                    <rect x="164" y="140" width="72" height="186" rx="16" fill="#fbcfe8" stroke="#f472b6" stroke-width="2"/>
+                    <rect x="164" y="72" width="72" height="68" rx="12" fill="#f9a8d4"/>
+                    <polygon points="182,165 194,177 182,189 170,177" fill="#1d4ed8"/>
+                    <polygon points="218,165 230,177 218,189 206,177" fill="#dc2626"/>
+                    <text x="200" y="218" font-family="sans-serif" font-weight="900" font-size="15" fill="#1e3a8a" text-anchor="middle">HARLEY</text>
+                    <text x="200" y="236" font-family="sans-serif" font-weight="900" font-size="15" fill="#dc2626" text-anchor="middle">QUINN</text>
+                    <text x="200" y="295" font-family="sans-serif" font-weight="bold" font-size="13" fill="#18181b" text-anchor="middle">essence</text>
+                `, '#fce7f3', '#dbeafe')
+            },
+            {
+                id: 'pes-lash',
+                name: 'Gel Fijador Transparente "Lash Exclusive"',
+                category: 'Pestañina',
+                price: 16000,
+                desc: 'Máscara transparente con tapa dorada para peinar pestañas al natural y laminar cejas.',
+                image: svgData(`
+                    <rect x="174" y="65" width="52" height="84" rx="10" fill="#c2a378"/>
+                    <rect x="174" y="149" width="52" height="185" rx="10" fill="rgba(255,255,255,0.75)" stroke="#a8a29e" stroke-width="2"/>
+                    <text x="200" y="238" font-family="sans-serif" font-weight="bold" font-size="14" fill="#0d9488" text-anchor="middle" transform="rotate(-90 200 238)">Lash Exclusive</text>
+                `, '#fef3c7', '#fde68a')
+            },
+            {
+                id: 'pes-volumania',
+                name: 'Pestañina Cyzone "Volumania Curve" Fucsia',
+                category: 'Pestañina',
+                price: 22000,
+                desc: 'Cepillo curvo que levanta y riza las pestañas al instante con fórmula de larga duración.',
+                image: svgData(`
+                    <ellipse cx="200" cy="215" rx="38" ry="110" fill="#be185d"/>
+                    <text x="200" y="220" font-family="sans-serif" font-weight="bold" font-size="13" fill="#fbcfe8" text-anchor="middle" transform="rotate(-90 200 220)">VOLUMANIA</text>
+                `, '#fce7f3', '#f9a8d4')
+            },
+            {
+                id: 'pes-megafull',
+                name: 'Pestañina Ésika "Mega Full Size Black Intense"',
+                category: 'Pestañina',
+                price: 24000,
+                desc: 'Máscara negra intensa efecto alargamiento máximo con empaque negro y fucsia.',
+                image: svgData(`
+                    <rect x="166" y="140" width="68" height="185" rx="16" fill="#18181b"/>
+                    <rect x="166" y="72" width="68" height="68" rx="12" fill="#09090b"/>
+                    <rect x="166" y="230" width="68" height="95" rx="14" fill="#db2777"/>
+                    <text x="200" y="178" font-family="sans-serif" font-weight="bold" font-size="18" fill="#ec4899" text-anchor="middle">ésika</text>
+                `, '#fce7f3', '#fbcfe8')
+            },
+
+            // ==========================================
+            // 9. CUCHARAS MÁGICAS (Página 6 del PDF)
+            // ==========================================
+            {
+                id: 'cuc-1',
+                name: 'Cucharada Sorpresa de Piedritas & Tesoros Kawaii',
+                category: 'Cucharas mágicas',
+                price: 20000,
+                desc: '¡Toma una cuchara, saca muchas piedritas brillantes y dijes sorpresa, y empacamos todo tu tesoro!',
+                image: svgData(`
+                    <circle cx="132" cy="212" r="26" fill="#f472b6"/><circle cx="184" cy="184" r="28" fill="#c084fc"/>
+                    <circle cx="238" cy="200" r="26" fill="#38bdf8"/><circle cx="164" cy="248" r="26" fill="#fb7185"/>
+                    <circle cx="222" cy="248" r="26" fill="#facc15"/>
+                    <path d="M162 158 C162 120 238 120 238 158 C238 184 214 196 207 206 L207 320 L193 320 L193 206 C186 196 162 184 162 158 Z" fill="rgba(226,232,240,0.92)" stroke="#94a3b8" stroke-width="3"/>
+                `, '#fce7f3', '#f5d0fe')
+            },
+            {
+                id: 'cuc-2',
+                name: 'Doble Cucharada Mega Tesoro + Regalo Extra',
+                category: 'Cucharas mágicas',
+                price: 35000,
+                desc: 'Dos cucharadas completas llenas de piedritas brillantes, accesorios para cabello y sorpresas.',
+                image: svgData(`
+                    <circle cx="148" cy="200" r="30" fill="#ec4899"/><circle cx="212" cy="178" r="30" fill="#8b5cf6"/>
+                    <circle cx="254" cy="215" r="28" fill="#06b6d4"/><circle cx="185" cy="248" r="30" fill="#f43f5e"/>
+                `, '#fae8ff', '#fce7f3')
+            },
+
+            // ==========================================
+            // 10. UÑAS (Páginas 74 a 81 del PDF - Menú de Uñas)
+            // ==========================================
+            {
+                id: 'una-glue',
+                name: 'Pegante Profesional para Uñas "Adoro Nail Glue"',
+                category: 'Uñas',
+                price: 10000,
+                desc: 'Adhesivo profesional de secado rápido y extra fijación para uñas press-on y tips.',
+                image: svgData(`
+                    <polygon points="184,82 216,82 232,302 168,302" fill="#18181b"/>
+                    <text x="200" y="212" font-family="sans-serif" font-weight="bold" font-size="20" fill="#ec4899" text-anchor="middle">adoro</text>
+                    <text x="200" y="236" font-family="sans-serif" font-size="12" fill="#ffffff" text-anchor="middle">nail glue</text>
+                `, '#fce7f3', '#f4f4f5')
+            },
+            {
+                id: 'una-liso',
+                name: 'Servicio de Uñas: Esmalte Liso',
+                category: 'Uñas',
+                price: 50000,
+                desc: 'Manicura impecable con esmaltado liso en el tono que elijas (rosas, pastel, nude, clásicos).',
+                image: svgData(`
+                    <rect x="130" y="120" width="48" height="145" rx="24" fill="#f472b6"/>
+                    <rect x="222" y="120" width="48" height="145" rx="24" fill="#fb7185"/>
+                `, '#ffe4e6', '#fecdd3')
+            },
+            {
+                id: 'una-sencillo',
+                name: 'Servicio de Uñas: Diseños Sencillos (Corazones / Estrellitas)',
+                category: 'Uñas',
+                price: 80000,
+                desc: 'Manicura con decoración delicada: corazones, cenefas, flores o estrellitas.',
+                image: svgData(`
+                    <rect x="130" y="120" width="48" height="145" rx="24" fill="#fbcfe8"/>
+                    <circle cx="154" cy="180" r="9" fill="#ec4899"/>
+                    <rect x="222" y="120" width="48" height="145" rx="24" fill="#fbcfe8"/>
+                    <circle cx="246" cy="180" r="9" fill="#f59e0b"/>
+                `, '#fce7f3', '#fbcfe8')
+            },
+            {
+                id: 'una-elaborado',
+                name: 'Servicio de Uñas: Diseños Elaborados & Pedrería',
+                category: 'Uñas',
+                price: 100000,
+                desc: 'Arte personalizado a mano alzada, relieves kawaii, efectos espejo y cristales.',
+                image: svgData(`
+                    <rect x="130" y="120" width="48" height="145" rx="24" fill="#f472b6"/>
+                    <circle cx="154" cy="165" r="7" fill="#ffffff"/><circle cx="154" cy="198" r="7" fill="#fde047"/>
+                    <rect x="222" y="120" width="48" height="145" rx="24" fill="#c084fc"/>
+                    <circle cx="246" cy="180" r="9" fill="#ffffff"/>
+                `, '#fae8ff', '#fbcfe8')
+            },
+            {
+                id: 'una-presson',
+                name: 'Set Personalizado Uñas Press-On (Reutilizables)',
+                category: 'Uñas',
+                price: 75000,
+                desc: 'Set a medida de uñas Press-On con el diseño y largo que prefieras, listas para aplicar.',
+                image: svgData(`
+                    <rect x="112" y="128" width="44" height="130" rx="22" fill="#fecdd3"/>
+                    <path d="M112 155 Q134 128 156 155 L156 146 Q134 120 112 146 Z" fill="#ffffff"/>
+                    <rect x="178" y="112" width="44" height="150" rx="22" fill="#fda4af"/>
+                    <rect x="244" y="128" width="44" height="130" rx="22" fill="#fecdd3"/>
+                `, '#ffe4e6', '#fda4af')
+            },
+            {
+                id: 'una-softgel',
+                name: 'Servicio de Uñas: Sistema Softgel',
+                category: 'Uñas',
+                price: 83000,
+                desc: 'Extensión de uñas ligeras, flexibles y resistentes con acabado natural en sistema Softgel.',
+                image: svgData(`
+                    <rect x="142" y="112" width="48" height="155" rx="24" fill="#f9a8d4"/>
+                    <rect x="210" y="112" width="48" height="155" rx="24" fill="#f472b6"/>
+                `, '#fce7f3', '#fbcfe8')
+            },
+            {
+                id: 'una-polygel',
+                name: 'Servicio de Uñas: Sistema Polygel',
+                category: 'Uñas',
+                price: 110000,
+                desc: 'Esculpido resistente y ultra ligero en Polygel con acabado profesional y brillo duradero.',
+                image: svgData(`
+                    <rect x="142" y="112" width="48" height="160" rx="24" fill="#fb7185"/>
+                    <rect x="210" y="112" width="48" height="160" rx="24" fill="#e11d48"/>
+                `, '#ffe4e6', '#fecdd3')
+            },
+            {
+                id: 'una-acrilico',
+                name: 'Servicio de Uñas: Sistema Acrílico Esculpido',
+                category: 'Uñas',
+                price: 145000,
+                desc: 'Uñas acrílicas de máxima resistencia, estructura perfecta y diseño personalizado.',
+                image: svgData(`
+                    <rect x="142" y="108" width="48" height="170" rx="24" fill="#ec4899"/>
+                    <rect x="210" y="108" width="48" height="170" rx="24" fill="#db2777"/>
+                `, '#fce7f3', '#f9a8d4')
+            },
+
+            // ==========================================
+            // 11. CREMAS (Páginas 66 a 73 del PDF)
+            // ==========================================
+            {
+                id: 'cre-yanbal',
+                name: 'Crema Iluminadora Perfumada Yanbal Magnolia & Vainilla (210g)',
+                category: 'Cremas',
+                price: 45000,
+                desc: 'Loción de seda corporal perfumada con destellos luminosos y aroma a magnolia y vainilla.',
+                image: svgData(`
+                    <rect x="150" y="122" width="100" height="198" rx="26" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+                    <rect x="174" y="80" width="52" height="42" rx="10" fill="#d97706"/>
+                    <text x="200" y="215" font-family="serif" font-weight="bold" font-size="15" fill="#78350f" text-anchor="middle">Loción de Seda</text>
+                    <text x="200" y="238" font-family="sans-serif" font-weight="bold" font-size="12" fill="#92400e" text-anchor="middle">YANBAL</text>
+                `, '#fef9c3', '#fde68a')
+            },
+            {
+                id: 'cre-ballet',
+                name: 'Crema Corporal Trendy by Camila Orrego "Ballet"',
+                category: 'Cremas',
+                price: 32000,
+                desc: 'Crema corporal hidratante edición Ballet con aroma dulce delicado y textura sedosa.',
+                image: svgData(`
+                    <rect x="150" y="126" width="100" height="194" rx="24" fill="#fbcfe8" stroke="#f472b6" stroke-width="2"/>
+                    <rect x="174" y="84" width="52" height="42" rx="10" fill="#f472b6"/>
+                    <text x="200" y="218" font-family="serif" font-weight="bold" font-size="20" fill="#831843" text-anchor="middle">Ballet</text>
+                    <text x="200" y="240" font-family="sans-serif" font-weight="bold" font-size="12" fill="#9d174d" text-anchor="middle">TRENDY</text>
+                `, '#fdf2f8', '#fce7f3')
+            },
+            {
+                id: 'cre-bright',
+                name: 'Crema Iluminadora Trendy "Bright"',
+                category: 'Cremas',
+                price: 30000,
+                desc: 'Crema hidratante con efecto luminoso natural para dejar la piel radiante y suave.',
+                image: svgData(`
+                    <rect x="150" y="126" width="100" height="194" rx="24" fill="#fed7aa" stroke="#fb923c" stroke-width="2"/>
+                    <rect x="174" y="84" width="52" height="42" rx="10" fill="#fb923c"/>
+                    <text x="200" y="218" font-family="sans-serif" font-weight="bold" font-size="18" fill="#7c2d12" text-anchor="middle">BRIGHT</text>
+                    <text x="200" y="240" font-family="sans-serif" font-weight="bold" font-size="12" fill="#9a3412" text-anchor="middle">TRENDY</text>
+                `, '#fff7ed', '#ffedd5')
+            },
+            {
+                id: 'cre-carmel',
+                name: 'Iluminador Corporal Glitter "Oro Rosa" Carmel (130g)',
+                category: 'Cremas',
+                price: 26000,
+                desc: 'Gel/crema corporal con destellos dorados y oro rosa que realzan el brillo de tu piel.',
+                image: svgData(`
+                    <rect x="150" y="126" width="100" height="194" rx="24" fill="#f9a8d4"/>
+                    <rect x="174" y="84" width="52" height="42" rx="10" fill="#d4af37"/>
+                    <text x="200" y="218" font-family="serif" font-weight="bold" font-size="16" fill="#831843" text-anchor="middle">ORO ROSA</text>
+                    <text x="200" y="240" font-family="sans-serif" font-weight="bold" font-size="12" fill="#9d174d" text-anchor="middle">CARMEL</text>
+                `, '#fce7f3', '#fef3c7')
+            },
+            {
+                id: 'cre-bioaqua',
+                name: 'Bloqueador Solar Facial Bioaqua Rice Raw Pulp SPF 50+',
+                category: 'Cremas',
+                price: 22000,
+                desc: 'Protector solar hidratante con extracto de arroz, textura ligera resistente al agua y sudor (40g).',
+                image: svgData(`
+                    <path d="M156 106 L244 106 L236 274 L164 274 Z" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+                    <rect x="178" y="274" width="44" height="36" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+                    <text x="200" y="185" font-family="sans-serif" font-weight="bold" font-size="16" fill="#92400e" text-anchor="middle">BIOAQUA</text>
+                    <text x="200" y="208" font-family="sans-serif" font-weight="bold" font-size="14" fill="#d97706" text-anchor="middle">SPF 50+</text>
+                `, '#fffbeb', '#fef3c7')
+            },
+            {
+                id: 'cre-vitu-base',
+                name: 'Crema Facial con Color / BB Cream Vittú Soya SPF (40ml)',
+                category: 'Cremas',
+                price: 28000,
+                desc: 'Crema hidratante con extracto de soya, filtro solar, hipoalergénica y cobertura media natural.',
+                image: svgData(`
+                    <path d="M156 106 L244 106 L236 274 L164 274 Z" fill="#fed7aa"/>
+                    <rect x="178" y="274" width="44" height="36" rx="8" fill="#16a34a"/>
+                    <text x="200" y="190" font-family="sans-serif" font-weight="bold" font-size="18" fill="#7c2d12" text-anchor="middle">VITTÚ</text>
+                    <text x="200" y="212" font-family="sans-serif" font-size="12" fill="#15803d" text-anchor="middle">Soya &amp; Filtro Solar</text>
+                `, '#f0fdf4', '#ffedd5')
+            },
+            {
+                id: 'cre-lubriderm',
+                name: 'Crema Humectante Lubriderm Piel Sensible (120ml)',
+                category: 'Cremas',
+                price: 24000,
+                desc: 'Crema dermatológica de humectación delicada libre de fragancia, colorantes y parabenos.',
+                image: svgData(`
+                    <rect x="150" y="126" width="100" height="194" rx="22" fill="#ffffff" stroke="#93c5fd" stroke-width="3"/>
+                    <rect x="174" y="84" width="52" height="42" rx="10" fill="#3b82f6"/>
+                    <text x="200" y="218" font-family="sans-serif" font-weight="bold" font-size="16" fill="#1d4ed8" text-anchor="middle">Lubriderm</text>
+                    <text x="200" y="238" font-family="sans-serif" font-size="11" fill="#64748b" text-anchor="middle">Piel Sensible</text>
+                `, '#eff6ff', '#dbeafe')
+            },
+            {
+                id: 'cre-treselle',
+                name: 'Loción Perfumada Treselle Avon',
+                category: 'Cremas',
+                price: 25000,
+                desc: 'Crema hidratante perfumada con notas florales elegantes de Treselle.',
+                image: svgData(`
+                    <path d="M156 106 L244 106 L236 274 L164 274 Z" fill="#fef08a"/>
+                    <rect x="178" y="274" width="44" height="36" rx="8" fill="#ca8a04"/>
+                    <text x="200" y="195" font-family="serif" font-weight="bold" font-size="17" fill="#854d0e" text-anchor="middle">Treselle</text>
+                    <text x="200" y="216" font-family="sans-serif" font-size="12" fill="#a16207" text-anchor="middle">AVON</text>
+                `, '#fefce8', '#fef9c3')
+            }
+        ];
+
+        // =========================================================================
+        // ESTADO DE LA APLICACIÓN (Persistencia con localStorage)
+        // =========================================================================
+        const ADMIN_PIN = '1234';
+
+        let state = {
+            products: JSON.parse(localStorage.getItem('gp_products_v9')) || DEFAULT_PRODUCTS,
+            heroCover: localStorage.getItem('gp_hero_cover') || DEFAULT_HERO_COVER,
+            buyers: JSON.parse(localStorage.getItem('gp_buyers')) || [],
+            currentBuyer: JSON.parse(localStorage.getItem('gp_current_buyer')) || null,
+            cart: JSON.parse(localStorage.getItem('gp_cart')) || [],
+            orders: JSON.parse(localStorage.getItem('gp_orders')) || [],
+            isAdmin: sessionStorage.getItem('gp_is_admin') === 'true',
+            selectedCategory: 'Todo'
+        };
+
+        function saveState() {
+            try {
+                localStorage.setItem('gp_products_v9', JSON.stringify(state.products));
+                localStorage.setItem('gp_hero_cover', state.heroCover);
+            } catch (e) {
+                showToast('La imagen es muy pesada para la memoria del navegador. Intenta con una foto más liviana.', 'error');
+            }
+            localStorage.setItem('gp_buyers', JSON.stringify(state.buyers));
+            localStorage.setItem('gp_current_buyer', JSON.stringify(state.currentBuyer));
+            localStorage.setItem('gp_cart', JSON.stringify(state.cart));
+            localStorage.setItem('gp_orders', JSON.stringify(state.orders));
+            sessionStorage.setItem('gp_is_admin', state.isAdmin ? 'true' : 'false');
+        }
+
+        function formatPrice(amount) {
+            return '$' + Number(amount).toLocaleString('es-CO');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColor = type === 'error' ? 'bg-red-600' : (type === 'info' ? 'bg-stone-800' : 'bg-rosewater-600');
+            
+            toast.className = `${bgColor} text-white px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 fade-in pointer-events-auto`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // =========================================================================
+        // NAVEGACIÓN ENTRE VISTAS Y CATEGORÍAS
+        // =========================================================================
+        function switchView(viewName) {
+            const storeView = document.getElementById('view-store');
+            const adminView = document.getElementById('view-admin');
+
+            if (viewName === 'admin') {
+                if (!state.isAdmin) {
+                    openAdminModal();
+                    return;
+                }
+                storeView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+                renderAdminOrders();
+                renderAdminProducts();
+            } else {
+                adminView.classList.add('hidden');
+                storeView.classList.remove('hidden');
+                renderProducts();
+            }
+            lucide.createIcons();
+        }
+
+        function setCategory(category) {
+            state.selectedCategory = category;
+            
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.dataset.cat === category) {
+                    btn.className = 'cat-btn active shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition shadow-xs bg-rosewater-600 text-white';
+                } else {
+                    btn.className = 'cat-btn shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition bg-white text-stone-700 hover:bg-rosewater-50 border border-rosewater-200';
+                }
+            });
+
+            document.getElementById('current-category-title').textContent = 
+                category === 'Todo' ? 'Todos los productos' : category;
+
+            renderProducts();
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('products-grid');
+            const searchQuery = document.getElementById('search-input').value.toLowerCase().trim();
+
+            const filtered = state.products.filter(p => {
+                const matchCat = state.selectedCategory === 'Todo' || p.category === state.selectedCategory;
+                const matchSearch = p.name.toLowerCase().includes(searchQuery) || 
+                                    (p.desc && p.desc.toLowerCase().includes(searchQuery)) ||
+                                    p.category.toLowerCase().includes(searchQuery);
+                return matchCat && matchSearch;
+            });
+
+            document.getElementById('product-count').textContent = `${filtered.length} producto${filtered.length === 1 ? '' : 's'}`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-16 bg-white rounded-3xl border border-rosewater-100">
+                        <p class="text-stone-400 text-sm">No se encontraron productos en esta categoría o búsqueda.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(prod => `
+                <div class="bg-white rounded-3xl overflow-hidden border border-rosewater-100 shadow-xs hover:shadow-md transition duration-300 flex flex-col group">
+                    <div class="relative aspect-square overflow-hidden bg-rosewater-50">
+                        <img src="${prod.image}" alt="${prod.name}" 
+                            onerror="this.src='${createPlaceholderSVG('✨', '#ffe3e8', '#ffc9d4', prod.category)}'"
+                            class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/95 backdrop-blur-xs text-[11px] font-semibold text-rosewater-700 shadow-xs border border-rosewater-100">
+                            ${prod.category}
+                        </span>
+                        <label title="Tomar foto o subir imagen a este producto" class="cursor-pointer absolute bottom-3 right-3 px-3 py-1.5 rounded-full bg-rosewater-600/95 hover:bg-rosewater-700 active:scale-95 text-white text-xs font-bold shadow-md flex items-center gap-1.5 backdrop-blur-xs transition">
+                            <i data-lucide="camera" class="w-3.5 h-3.5"></i> Tomar foto
+                            <input type="file" accept="image/*" capture="environment" onchange="uploadProductPhoto('${prod.id}', this)" class="hidden">
+                        </label>
+                    </div>
+                    <div class="p-5 flex-grow flex flex-col justify-between">
+                        <div>
+                            <h4 class="font-serif-title text-lg font-bold text-stone-900 leading-snug mb-1">${prod.name}</h4>
+                            <p class="text-xs text-stone-500 line-clamp-2 mb-4">${prod.desc || 'Producto seleccionado de nuestra colección.'}</p>
+                        </div>
+                        <div class="flex items-center justify-between pt-3 border-t border-rosewater-50 gap-2">
+                            <span class="text-base sm:text-lg font-bold text-rosewater-600">${formatPrice(prod.price)} <span class="text-[10px] font-normal text-stone-400">COP</span></span>
+                            <button onclick="addToCart('${prod.id}')" class="px-3.5 py-2 rounded-xl bg-rosewater-500 hover:bg-rosewater-600 active:scale-95 text-white text-xs font-semibold transition flex items-center gap-1 shadow-xs shrink-0">
+                                <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i> Agregar al carrito
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // AUTENTICACIÓN DE COMPRADORES (Solo Celular y Dirección)
+        // =========================================================================
+        function openAuthModal() {
+            document.getElementById('auth-modal').classList.remove('hidden');
+            setAuthMode('register');
+            lucide.createIcons();
+        }
+
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.add('hidden');
+        }
+
+        function setAuthMode(mode) {
+            const regForm = document.getElementById('register-form');
+            const logForm = document.getElementById('login-form');
+            const btnReg = document.getElementById('btn-mode-register');
+            const btnLog = document.getElementById('btn-mode-login');
+
+            if (mode === 'register') {
+                regForm.classList.remove('hidden');
+                logForm.classList.add('hidden');
+                btnReg.className = 'py-2 text-xs font-semibold rounded-lg bg-white text-rosewater-700 shadow-xs transition';
+                btnLog.className = 'py-2 text-xs font-semibold rounded-lg text-stone-600 hover:text-rosewater-700 transition';
+            } else {
+                regForm.classList.add('hidden');
+                logForm.classList.remove('hidden');
+                btnLog.className = 'py-2 text-xs font-semibold rounded-lg bg-white text-rosewater-700 shadow-xs transition';
+                btnReg.className = 'py-2 text-xs font-semibold rounded-lg text-stone-600 hover:text-rosewater-700 transition';
+            }
+        }
+
+        function handleBuyerRegister(e) {
+            e.preventDefault();
+            const phone = document.getElementById('reg-phone').value.trim();
+            const address = document.getElementById('reg-address').value.trim();
+
+            if (!phone || !address) return;
+
+            const existingIndex = state.buyers.findIndex(b => b.phone === phone);
+            const buyerData = { phone, address };
+
+            if (existingIndex >= 0) {
+                state.buyers[existingIndex] = buyerData;
+            } else {
+                state.buyers.push(buyerData);
+            }
+
+            state.currentBuyer = buyerData;
+            saveState();
+            updateBuyerUI();
+            closeAuthModal();
+            showToast('¡Registro exitoso! Ya puedes hacer tus pedidos.');
+        }
+
+        function handleBuyerLogin(e) {
+            e.preventDefault();
+            const phone = document.getElementById('login-phone').value.trim();
+            const found = state.buyers.find(b => b.phone === phone);
+
+            if (!found) {
+                showToast('No encontramos ese número. Regístrate con tu celular y dirección.', 'error');
+                setAuthMode('register');
+                document.getElementById('reg-phone').value = phone;
+                return;
+            }
+
+            state.currentBuyer = found;
+            saveState();
+            updateBuyerUI();
+            closeAuthModal();
+            showToast(`¡Hola de nuevo! Envío listo a: ${found.address}`);
+        }
+
+        function logoutBuyer() {
+            state.currentBuyer = null;
+            saveState();
+            updateBuyerUI();
+            showToast('Has cerrado tu sesión de compradora/or.', 'info');
+        }
+
+        function updateBuyerUI() {
+            const navArea = document.getElementById('buyer-nav-area');
+            const checkoutBox = document.getElementById('checkout-user-box');
+
+            if (state.currentBuyer) {
+                navArea.innerHTML = `
+                    <div class="flex items-center gap-2 bg-rosewater-50 border border-rosewater-200 px-3 py-1.5 rounded-full">
+                        <i data-lucide="phone" class="w-3.5 h-3.5 text-rosewater-600"></i>
+                        <span class="text-xs font-semibold text-rosewater-900">${state.currentBuyer.phone}</span>
+                        <button onclick="logoutBuyer()" title="Cerrar sesión" class="text-stone-400 hover:text-red-500 ml-1">
+                            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                `;
+
+                if (checkoutBox) {
+                    checkoutBox.innerHTML = `
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <p class="font-bold text-stone-800 flex items-center gap-1">
+                                    <i data-lucide="truck" class="w-3.5 h-3.5 text-rosewater-500"></i> Datos de Entrega:
+                                </p>
+                                <p class="text-stone-600 mt-1"><strong>Celular:</strong> ${state.currentBuyer.phone}</p>
+                                <p class="text-stone-600"><strong>Dirección:</strong> ${state.currentBuyer.address}</p>
+                            </div>
+                            <button onclick="openAuthModal()" class="text-rosewater-600 underline font-semibold shrink-0">Cambiar</button>
+                        </div>
+                    `;
+                }
+            } else {
+                navArea.innerHTML = `
+                    <button onclick="openAuthModal()" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-rosewater-50 hover:bg-rosewater-100 text-rosewater-800 text-sm font-medium transition border border-rosewater-200">
+                        <i data-lucide="user" class="w-4 h-4 text-rosewater-500"></i>
+                        <span class="hidden sm:inline">Ingresar / Registro</span>
+                        <span class="sm:hidden">Cuenta</span>
+                    </button>
+                `;
+
+                if (checkoutBox) {
+                    checkoutBox.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-stone-600">Registra tu celular y dirección para confirmar el pedido.</p>
+                            <button onclick="openAuthModal()" class="px-3 py-1.5 rounded-lg bg-rosewater-100 text-rosewater-700 font-semibold shrink-0">
+                                Registrarme
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // CARRITO DE COMPRAS Y PEDIDOS
+        // =========================================================================
+        function toggleCartDrawer(open) {
+            const drawer = document.getElementById('cart-drawer');
+            if (open) {
+                drawer.classList.remove('hidden');
+                renderCart();
+                updateBuyerUI();
+            } else {
+                drawer.classList.add('hidden');
+            }
+        }
+
+        function addToCart(productId) {
+            const product = state.products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existing = state.cart.find(item => item.productId === productId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                state.cart.push({ productId, qty: 1 });
+            }
+
+            saveState();
+            updateCartBadge();
+            showToast(`"${product.name}" agregado al carrito 🛍️`);
+        }
+
+        function updateCartQty(productId, delta) {
+            const index = state.cart.findIndex(item => item.productId === productId);
+            if (index === -1) return;
+
+            state.cart[index].qty += delta;
+            if (state.cart[index].qty <= 0) {
+                state.cart.splice(index, 1);
+            }
+
+            saveState();
+            updateCartBadge();
+            renderCart();
+        }
+
+        function updateCartBadge() {
+            const totalItems = state.cart.reduce((sum, item) => sum + item.qty, 0);
+            document.getElementById('cart-badge').textContent = totalItems;
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items-container');
+            const totalEl = document.getElementById('cart-total-price');
+            const confirmBtn = document.getElementById('confirm-order-btn');
+
+            if (state.cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12">
+                        <div class="w-16 h-16 rounded-full bg-rosewater-50 text-rosewater-300 flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="shopping-bag" class="w-8 h-8"></i>
+                        </div>
+                        <p class="text-stone-500 text-sm font-medium">Tu carrito está vacío</p>
+                        <p class="text-xs text-stone-400 mt-1">Explora nuestras secciones y agrega tus favoritos.</p>
+                    </div>
+                `;
+                totalEl.textContent = '$0';
+                confirmBtn.disabled = true;
+                lucide.createIcons();
+                return;
+            }
+
+            let total = 0;
+            container.innerHTML = state.cart.map(item => {
+                const prod = state.products.find(p => p.id === item.productId);
+                if (!prod) return '';
+                const subtotal = prod.price * item.qty;
+                total += subtotal;
+
+                return `
+                    <div class="flex items-center gap-3 bg-white p-3 rounded-2xl border border-rosewater-100 shadow-2xs">
+                        <img src="${prod.image}" alt="${prod.name}" class="w-16 h-16 rounded-xl object-cover bg-rosewater-50 shrink-0">
+                        <div class="flex-grow min-w-0">
+                            <h5 class="text-sm font-bold text-stone-800 truncate">${prod.name}</h5>
+                            <p class="text-xs text-rosewater-600 font-semibold">${formatPrice(prod.price)}</p>
+                            <div class="flex items-center gap-2 mt-2">
+                                <button onclick="updateCartQty('${prod.id}', -1)" class="w-6 h-6 rounded-lg bg-stone-100 hover:bg-rosewater-100 text-stone-700 font-bold text-xs flex items-center justify-center">-</button>
+                                <span class="text-xs font-bold w-5 text-center">${item.qty}</span>
+                                <button onclick="updateCartQty('${prod.id}', 1)" class="w-6 h-6 rounded-lg bg-stone-100 hover:bg-rosewater-100 text-stone-700 font-bold text-xs flex items-center justify-center">+</button>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs font-bold text-stone-700">${formatPrice(subtotal)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            totalEl.textContent = formatPrice(total);
+            confirmBtn.disabled = false;
+            lucide.createIcons();
+        }
+
+        function confirmOrder() {
+            if (state.cart.length === 0) return;
+
+            if (!state.currentBuyer) {
+                showToast('Por favor ingresa tu celular y dirección para enviarte el pedido.', 'info');
+                openAuthModal();
+                return;
+            }
+
+            let total = 0;
+            const orderItems = state.cart.map(item => {
+                const prod = state.products.find(p => p.id === item.productId);
+                const subtotal = prod ? prod.price * item.qty : 0;
+                total += subtotal;
+                return {
+                    name: prod ? prod.name : 'Producto',
+                    category: prod ? prod.category : '',
+                    qty: item.qty,
+                    price: prod ? prod.price : 0
+                };
+            });
+
+            const newOrder = {
+                id: 'PED-' + Math.floor(1000 + Math.random() * 9000),
+                buyerPhone: state.currentBuyer.phone,
+                buyerAddress: state.currentBuyer.address,
+                items: orderItems,
+                total: total,
+                status: 'Pendiente',
+                date: new Date().toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' })
+            };
+
+            state.orders.unshift(newOrder);
+            state.cart = [];
+            saveState();
+            updateCartBadge();
+            toggleCartDrawer(false);
+            showToast(`¡Pedido ${newOrder.id} confirmado! Pronto nos comunicaremos a tu celular.`);
+        }
+
+        // =========================================================================
+        // PANEL DE ADMINISTRADORA Y CREADORA
+        // =========================================================================
+        function openAdminModal() {
+            if (state.isAdmin) {
+                switchView('admin');
+                return;
+            }
+            document.getElementById('admin-modal').classList.remove('hidden');
+            document.getElementById('admin-pin-input').value = '';
+            document.getElementById('admin-pin-input').focus();
+        }
+
+        function closeAdminModal() {
+            document.getElementById('admin-modal').classList.add('hidden');
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const pin = document.getElementById('admin-pin-input').value.trim();
+            if (pin === ADMIN_PIN) {
+                state.isAdmin = true;
+                saveState();
+                closeAdminModal();
+                switchView('admin');
+                showToast('Bienvenida, Administradora 👑');
+            } else {
+                showToast('PIN incorrecto. Intenta con 1234', 'error');
+            }
+        }
+
+        function logoutAdmin() {
+            state.isAdmin = false;
+            saveState();
+            switchView('store');
+            showToast('Has salido del modo Administradora.', 'info');
+        }
+
+        function switchAdminTab(tab) {
+            const ordersSec = document.getElementById('admin-section-orders');
+            const productsSec = document.getElementById('admin-section-products');
+            const tabOrders = document.getElementById('tab-admin-orders');
+            const tabProducts = document.getElementById('tab-admin-products');
+
+            if (tab === 'orders') {
+                ordersSec.classList.remove('hidden');
+                productsSec.classList.add('hidden');
+                tabOrders.className = 'px-5 py-2.5 rounded-xl bg-rosewater-600 text-white text-sm font-semibold shadow-xs flex items-center gap-2 transition';
+                tabProducts.className = 'px-5 py-2.5 rounded-xl bg-white text-stone-700 hover:bg-rosewater-50 border border-rosewater-200 text-sm font-semibold flex items-center gap-2 transition';
+                renderAdminOrders();
+            } else {
+                ordersSec.classList.add('hidden');
+                productsSec.classList.remove('hidden');
+                tabProducts.className = 'px-5 py-2.5 rounded-xl bg-rosewater-600 text-white text-sm font-semibold shadow-xs flex items-center gap-2 transition';
+                tabOrders.className = 'px-5 py-2.5 rounded-xl bg-white text-stone-700 hover:bg-rosewater-50 border border-rosewater-200 text-sm font-semibold flex items-center gap-2 transition';
+                renderAdminProducts();
+            }
+            lucide.createIcons();
+        }
+
+        function renderAdminOrders() {
+            const list = document.getElementById('orders-list');
+            const summaryEl = document.getElementById('admin-orders-summary');
+            const statusFilter = document.getElementById('admin-order-status-filter')?.value || 'Todos';
+            const searchQuery = (document.getElementById('admin-order-search')?.value || '').toLowerCase().trim();
+
+            document.getElementById('admin-orders-count').textContent = state.orders.length;
+
+            // Calcular estadísticas globales de todos los pedidos
+            const totalOrders = state.orders.length;
+            const pendingCount = state.orders.filter(o => o.status === 'Pendiente').length;
+            const deliveredCount = state.orders.filter(o => o.status === 'Entregado').length;
+            const totalRevenue = state.orders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+
+            if (summaryEl) {
+                summaryEl.innerHTML = `
+                    <div class="bg-white rounded-2xl p-4 border border-rosewater-200 shadow-2xs">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Total Pedidos</p>
+                        <p class="text-2xl font-bold text-stone-900 mt-1">${totalOrders}</p>
+                    </div>
+                    <div class="bg-amber-50/70 rounded-2xl p-4 border border-amber-200 shadow-2xs">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Pendientes por Entregar</p>
+                        <p class="text-2xl font-bold text-amber-800 mt-1">${pendingCount}</p>
+                    </div>
+                    <div class="bg-emerald-50/70 rounded-2xl p-4 border border-emerald-200 shadow-2xs">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Pedidos Entregados</p>
+                        <p class="text-2xl font-bold text-emerald-800 mt-1">${deliveredCount}</p>
+                    </div>
+                    <div class="bg-rosewater-50 rounded-2xl p-4 border border-rosewater-200 shadow-2xs">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-rosewater-700">Total Ventas</p>
+                        <p class="text-xl sm:text-2xl font-bold text-rosewater-700 mt-1">${formatPrice(totalRevenue)}</p>
+                    </div>
+                `;
+            }
+
+            const filteredOrders = state.orders.filter(order => {
+                const matchStatus = statusFilter === 'Todos' || order.status === statusFilter;
+                const matchSearch = !searchQuery ||
+                    order.id.toLowerCase().includes(searchQuery) ||
+                    order.buyerPhone.toLowerCase().includes(searchQuery) ||
+                    order.buyerAddress.toLowerCase().includes(searchQuery) ||
+                    order.items.some(i => i.name.toLowerCase().includes(searchQuery));
+                return matchStatus && matchSearch;
+            });
+
+            if (filteredOrders.length === 0) {
+                list.innerHTML = `
+                    <div class="col-span-full bg-white rounded-3xl p-12 text-center border border-rosewater-100">
+                        <div class="w-14 h-14 rounded-full bg-rosewater-50 text-rosewater-400 flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="inbox" class="w-7 h-7"></i>
+                        </div>
+                        <h4 class="font-serif-title text-lg font-bold text-stone-800">${totalOrders === 0 ? 'Aún no hay pedidos' : 'No hay pedidos con ese filtro'}</h4>
+                        <p class="text-xs text-stone-500 mt-1">${totalOrders === 0 ? 'Cuando un cliente compre en la tienda, su celular, dirección y productos aparecerán aquí automáticamente.' : 'Prueba cambiando el filtro de estado o limpiando el buscador.'}</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            list.innerHTML = filteredOrders.map(order => {
+                const isDelivered = order.status === 'Entregado';
+                const cleanPhone = order.buyerPhone.replace(/\D/g, '');
+                const waPhone = cleanPhone.length === 10 ? '57' + cleanPhone : cleanPhone;
+                const waMessage = encodeURIComponent(`¡Hola! Te escribimos de Glow & Plush Boutique 💖 para confirmar tu pedido ${order.id} por valor de ${formatPrice(order.total)} con entrega en: ${order.buyerAddress}`);
+
+                return `
+                    <div class="bg-white rounded-3xl p-6 border ${isDelivered ? 'border-emerald-200 bg-emerald-50/20' : 'border-rosewater-200'} shadow-xs flex flex-col justify-between gap-4">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 pb-3 border-b border-stone-100">
+                                <div>
+                                    <span class="text-xs font-bold text-rosewater-600 bg-rosewater-50 px-2.5 py-1 rounded-lg">${order.id}</span>
+                                    <span class="text-xs text-stone-400 ml-2">${order.date}</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="px-3 py-1 rounded-full text-xs font-bold ${isDelivered ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                                        ${order.status}
+                                    </span>
+                                    <button onclick="deleteOrder('${order.id}')" title="Eliminar pedido" class="p-1.5 text-stone-400 hover:text-red-600 transition rounded-lg hover:bg-red-50">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="my-3 bg-stone-50 p-3.5 rounded-2xl space-y-1.5 text-xs">
+                                <div class="flex items-center justify-between gap-2">
+                                    <p class="text-stone-700 flex items-center gap-2">
+                                        <i data-lucide="phone" class="w-3.5 h-3.5 text-rosewater-500"></i>
+                                        <strong>Celular:</strong> <span class="font-semibold text-stone-900">${order.buyerPhone}</span>
+                                    </p>
+                                    <a href="https://wa.me/${waPhone}?text=${waMessage}" target="_blank" rel="noopener noreferrer" 
+                                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-[11px] transition shadow-2xs">
+                                        <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
+                                    </a>
+                                </div>
+                                <p class="text-stone-700 flex items-start gap-2">
+                                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-rosewater-500 shrink-0 mt-0.5"></i>
+                                    <span><strong>Dirección:</strong> ${order.buyerAddress}</span>
+                                </p>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Productos solicitados:</p>
+                                ${order.items.map(item => `
+                                    <div class="flex justify-between text-xs text-stone-700">
+                                        <span><strong>${item.qty}x</strong> ${item.name}</span>
+                                        <span class="font-medium">${formatPrice(item.price * item.qty)}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
+                            <div>
+                                <span class="text-xs text-stone-500 block">Total Pedido</span>
+                                <span class="text-lg font-bold text-stone-900">${formatPrice(order.total)} COP</span>
+                            </div>
+                            <button onclick="toggleOrderStatus('${order.id}')" class="px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 ${isDelivered ? 'bg-stone-200 text-stone-700 hover:bg-stone-300' : 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs'}">
+                                <i data-lucide="${isDelivered ? 'rotate-ccw' : 'check'}" class="w-3.5 h-3.5"></i>
+                                ${isDelivered ? 'Marcar Pendiente' : 'Marcar Entregado'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function deleteOrder(orderId) {
+            state.orders = state.orders.filter(o => o.id !== orderId);
+            saveState();
+            renderAdminOrders();
+            showToast(`Pedido ${orderId} eliminado.`, 'info');
+        }
+
+        function toggleOrderStatus(orderId) {
+            const order = state.orders.find(o => o.id === orderId);
+            if (!order) return;
+            order.status = order.status === 'Pendiente' ? 'Entregado' : 'Pendiente';
+            saveState();
+            renderAdminOrders();
+            showToast(`Pedido ${orderId} actualizado a: ${order.status}`);
+        }
+
+        function compressImageFile(file, callback) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxSize = 420;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > h && w > maxSize) {
+                        h = Math.round((h * maxSize) / w);
+                        w = maxSize;
+                    } else if (h > maxSize) {
+                        w = Math.round((w * maxSize) / h);
+                        h = maxSize;
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    callback(canvas.toDataURL('image/jpeg', 0.72));
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function uploadProductPhoto(prodId, inputEl) {
+            const file = inputEl.files && inputEl.files[0];
+            if (!file) return;
+            const prod = state.products.find(p => p.id === prodId);
+            if (!prod) return;
+
+            compressImageFile(file, (compressedDataUrl) => {
+                prod.image = compressedDataUrl;
+                saveState();
+                renderProducts();
+                if (state.isAdmin) renderAdminProducts();
+                showToast(`📸 ¡Foto guardada en "${prod.name}"!`);
+            });
+        }
+
+        function uploadHeroCover(inputEl) {
+            const file = inputEl.files && inputEl.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxSize = 850;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > h && w > maxSize) {
+                        h = Math.round((h * maxSize) / w);
+                        w = maxSize;
+                    } else if (h > maxSize) {
+                        w = Math.round((w * maxSize) / h);
+                        h = maxSize;
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    state.heroCover = canvas.toDataURL('image/jpeg', 0.8);
+                    saveState();
+                    const coverEl = document.getElementById('hero-cover-img');
+                    if (coverEl) coverEl.src = state.heroCover;
+                    showToast('¡Foto de portada actualizada con éxito!');
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updateProductDetails(prodId) {
+            const prod = state.products.find(p => p.id === prodId);
+            if (!prod) return;
+
+            const newPrice = parseFloat(document.getElementById(`edit-price-${prodId}`).value);
+            const newImg = document.getElementById(`edit-img-${prodId}`).value.trim();
+
+            if (!isNaN(newPrice) && newPrice > 0) {
+                prod.price = newPrice;
+            }
+            if (newImg) {
+                prod.image = newImg;
+            }
+
+            saveState();
+            renderAdminProducts();
+            showToast(`Producto "${prod.name}" actualizado.`);
+        }
+
+        function handleAddProduct(e) {
+            e.preventDefault();
+            const name = document.getElementById('prod-name').value.trim();
+            const category = document.getElementById('prod-category').value;
+            const price = parseFloat(document.getElementById('prod-price').value);
+            const imageInput = document.getElementById('prod-image').value.trim();
+            const fileInput = document.getElementById('prod-file');
+            const desc = document.getElementById('prod-desc').value.trim();
+
+            const emojiMap = {
+                'Peluches': '🧸',
+                'Perfumes': '🌸',
+                'Hebillas': '🎀',
+                'Glosses': '✨',
+                'Labiales': '💄',
+                'Blushes': '🍑',
+                'Delineadores': '🖊️',
+                'Pestañina': '👁️',
+                'Cucharas mágicas': '🥄',
+                'Uñas': '💅',
+                'Cremas': '🧴'
+            };
+
+            const finalizeAdd = (finalImg) => {
+                const newProd = {
+                    id: 'prod-' + Date.now(),
+                    name,
+                    category,
+                    price,
+                    desc,
+                    image: finalImg
+                };
+                state.products.unshift(newProd);
+                saveState();
+                e.target.reset();
+                clearNewProdCameraPreview();
+                renderAdminProducts();
+                showToast(`Producto "${name}" agregado a ${category}`);
+            };
+
+            if (newProductCapturedDataUrl) {
+                finalizeAdd(newProductCapturedDataUrl);
+            } else if (fileInput && fileInput.files && fileInput.files[0]) {
+                compressImageFile(fileInput.files[0], finalizeAdd);
+            } else {
+                finalizeAdd(imageInput || createPlaceholderSVG(emojiMap[category] || '✨', '#ffe3e8', '#ffc9d4', name));
+            }
+        }
+
+        // =========================================================================
+        // ESTUDIO DE CÁMARA EN VIVO (TOMAR FOTOS DIRECTO A LOS PRODUCTOS)
+        // =========================================================================
+        let cameraStream = null;
+        let currentCameraTarget = null; // 'HERO' | 'NEW_PRODUCT' | prodId
+        let cameraFacingMode = 'environment'; // 'environment' (trasera) o 'user' (frontal)
+        let newProductCapturedDataUrl = null;
+
+        function clearNewProdCameraPreview() {
+            newProductCapturedDataUrl = null;
+            const box = document.getElementById('new-prod-cam-preview');
+            if (box) {
+                box.classList.add('hidden');
+                box.classList.remove('flex');
+            }
+        }
+
+        function handleNewProductCameraFile(inputEl) {
+            const file = inputEl.files && inputEl.files[0];
+            if (!file) return;
+            compressImageFile(file, (compressedDataUrl) => {
+                newProductCapturedDataUrl = compressedDataUrl;
+                const box = document.getElementById('new-prod-cam-preview');
+                const img = document.getElementById('new-prod-cam-img');
+                if (box && img) {
+                    img.src = compressedDataUrl;
+                    box.classList.remove('hidden');
+                    box.classList.add('flex');
+                }
+                showToast('📸 ¡Foto lista! Completa el nombre/precio y guarda el producto.');
+            });
+        }
+
+        async function openCameraModal(targetId) {
+            currentCameraTarget = targetId;
+            const modal = document.getElementById('camera-modal');
+            const labelEl = document.getElementById('camera-target-label');
+
+            if (targetId === 'HERO') {
+                labelEl.textContent = 'Para: Portada Principal';
+            } else if (targetId === 'NEW_PRODUCT') {
+                const newName = document.getElementById('prod-name').value.trim();
+                labelEl.textContent = newName ? `Para: ${newName}` : 'Para: Nuevo Producto';
+            } else {
+                const prod = state.products.find(p => p.id === targetId);
+                labelEl.textContent = prod ? `Para: ${prod.name}` : 'Enfoca tu producto';
+            }
+
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+            await startCameraStream();
+        }
+
+        async function startCameraStream() {
+            stopCameraStream();
+            const video = document.getElementById('camera-video');
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: cameraFacingMode, width: { ideal: 720 }, height: { ideal: 720 } },
+                    audio: false
+                });
+                video.srcObject = cameraStream;
+            } catch (err) {
+                closeCameraModal();
+                showToast('No se pudo acceder a la cámara. Verifica los permisos de tu navegador.', 'error');
+            }
+        }
+
+        function stopCameraStream() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+            }
+        }
+
+        async function switchCameraFacing() {
+            cameraFacingMode = cameraFacingMode === 'environment' ? 'user' : 'environment';
+            await startCameraStream();
+        }
+
+        function closeCameraModal() {
+            stopCameraStream();
+            document.getElementById('camera-modal').classList.add('hidden');
+        }
+
+        function captureCameraPhoto() {
+            const video = document.getElementById('camera-video');
+            if (!video || !video.videoWidth) return;
+
+            const size = Math.min(video.videoWidth, video.videoHeight);
+            const startX = (video.videoWidth - size) / 2;
+            const startY = (video.videoHeight - size) / 2;
+
+            const canvas = document.createElement('canvas');
+            const outputSize = currentCameraTarget === 'HERO' ? 750 : 450;
+            canvas.width = outputSize;
+            canvas.height = outputSize;
+
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, startX, startY, size, size, 0, 0, outputSize, outputSize);
+            const capturedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+
+            if (currentCameraTarget === 'HERO') {
+                state.heroCover = capturedDataUrl;
+                saveState();
+                const coverEl = document.getElementById('hero-cover-img');
+                if (coverEl) coverEl.src = state.heroCover;
+                showToast('📸 ¡Foto de portada tomada y guardada!');
+            } else if (currentCameraTarget === 'NEW_PRODUCT') {
+                newProductCapturedDataUrl = capturedDataUrl;
+                const box = document.getElementById('new-prod-cam-preview');
+                const img = document.getElementById('new-prod-cam-img');
+                if (box && img) {
+                    img.src = capturedDataUrl;
+                    box.classList.remove('hidden');
+                    box.classList.add('flex');
+                }
+                showToast('📸 ¡Foto lista! Completa el nombre/precio y guarda el producto.');
+            } else {
+                const prod = state.products.find(p => p.id === currentCameraTarget);
+                if (prod) {
+                    prod.image = capturedDataUrl;
+                    saveState();
+                    renderProducts();
+                    if (state.isAdmin) renderAdminProducts();
+                    showToast(`📸 ¡Foto guardada en "${prod.name}"!`);
+                }
+            }
+
+            closeCameraModal();
+        }
+
+        function deleteProduct(prodId) {
+            state.products = state.products.filter(p => p.id !== prodId);
+            saveState();
+            renderAdminProducts();
+            showToast('Producto eliminado del catálogo.', 'info');
+        }
+
+        function resetDefaultCatalog() {
+            state.products = [...DEFAULT_PRODUCTS];
+            saveState();
+            renderAdminProducts();
+            showToast('Catálogo completo restaurado.');
+        }
+
+        // =========================================================================
+        // EXTRACTOR AUTOMÁTICO DE FOTOS DESDE EL PDF DEL USUARIO
+        // =========================================================================
+        let extractedPdfPages = [];
+
+        async function handlePdfUpload(inputEl) {
+            const file = inputEl.files && inputEl.files[0];
+            if (!file) return;
+
+            if (!window.pdfjsLib) {
+                showToast('Error al cargar el lector de PDF. Recarga la página.', 'error');
+                return;
+            }
+
+            const progressBox = document.getElementById('pdf-progress-box');
+            const progressText = document.getElementById('pdf-progress-text');
+            const progressPct = document.getElementById('pdf-progress-pct');
+            const progressBar = document.getElementById('pdf-progress-bar');
+
+            progressBox.classList.remove('hidden');
+            extractedPdfPages = [];
+
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                const totalPages = pdf.numPages;
+
+                for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+                    const page = await pdf.getPage(pageNum);
+                    const viewport = page.getViewport({ scale: 0.75 });
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    canvas.width = viewport.width;
+                    canvas.height = viewport.height;
+
+                    await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+                    extractedPdfPages.push({ pageNum, dataUrl });
+
+                    const pct = Math.round((pageNum / totalPages) * 100);
+                    progressText.textContent = `Extrayendo foto ${pageNum} de ${totalPages}...`;
+                    progressPct.textContent = `${pct}%`;
+                    progressBar.style.width = `${pct}%`;
+                }
+
+                progressBox.classList.add('hidden');
+                renderPdfGallery();
+                showToast(`¡Listo! Se extrajeron ${totalPages} fotos reales de tu PDF.`);
+            } catch (err) {
+                progressBox.classList.add('hidden');
+                showToast('No se pudo leer el PDF. Asegúrate de seleccionar un archivo .pdf válido.', 'error');
+            }
+        }
+
+        function renderPdfGallery() {
+            const wrapper = document.getElementById('pdf-pages-gallery-wrapper');
+            const grid = document.getElementById('pdf-pages-grid');
+            const countEl = document.getElementById('pdf-pages-count');
+
+            if (extractedPdfPages.length === 0) {
+                wrapper.classList.add('hidden');
+                return;
+            }
+
+            wrapper.classList.remove('hidden');
+            countEl.textContent = extractedPdfPages.length;
+
+            const productOptions = state.products.map(p => 
+                `<option value="${p.id}">[${p.category}] ${p.name}</option>`
+            ).join('');
+
+            grid.innerHTML = extractedPdfPages.map((item, idx) => `
+                <div class="border border-rosewater-200 rounded-2xl p-2.5 bg-rosewater-50/40 flex flex-col gap-2">
+                    <div class="relative aspect-square rounded-xl overflow-hidden bg-white border border-stone-200">
+                        <img src="${item.dataUrl}" alt="Página ${item.pageNum}" class="w-full h-full object-cover">
+                        <span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md bg-stone-900/75 text-white text-[10px] font-bold">
+                            Pág. ${item.pageNum}
+                        </span>
+                        <button onclick="setPdfPageAsHero(${idx})" title="Usar como portada principal" class="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-md bg-pink-600 hover:bg-pink-700 text-white text-[10px] font-semibold shadow-xs">
+                            Portada
+                        </button>
+                    </div>
+                    <select id="pdf-target-${idx}" class="w-full px-2 py-1.5 rounded-lg border border-stone-200 text-[11px] bg-white text-stone-700 font-medium">
+                        ${productOptions}
+                    </select>
+                    <button onclick="assignPdfPageToProduct(${idx})" class="w-full py-1.5 rounded-lg bg-rosewater-600 hover:bg-rosewater-700 text-white text-xs font-bold transition shadow-2xs">
+                        Asignar foto
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function assignPdfPageToProduct(pageIdx) {
+            const pageObj = extractedPdfPages[pageIdx];
+            const selectEl = document.getElementById(`pdf-target-${pageIdx}`);
+            if (!pageObj || !selectEl) return;
+
+            const prodId = selectEl.value;
+            const prod = state.products.find(p => p.id === prodId);
+            if (!prod) return;
+
+            prod.image = pageObj.dataUrl;
+            saveState();
+            renderAdminProducts();
+            showToast(`✅ Foto de Pág. ${pageObj.pageNum} asignada a "${prod.name}"`);
+        }
+
+        function setPdfPageAsHero(pageIdx) {
+            const pageObj = extractedPdfPages[pageIdx];
+            if (!pageObj) return;
+            state.heroCover = pageObj.dataUrl;
+            saveState();
+            const coverEl = document.getElementById('hero-cover-img');
+            if (coverEl) coverEl.src = state.heroCover;
+            showToast(`🎀 Pág. ${pageObj.pageNum} puesta como Portada Principal`);
+        }
+
+        function clearPdfGallery() {
+            extractedPdfPages = [];
+            document.getElementById('pdf-pages-gallery-wrapper').classList.add('hidden');
+        }
+
+        function renderAdminProducts() {
+            const container = document.getElementById('admin-products-list');
+            const filterCat = document.getElementById('admin-cat-filter')?.value || 'Todo';
+            const filtered = filterCat === 'Todo' ? state.products : state.products.filter(p => p.category === filterCat);
+
+            const countEl = document.getElementById('admin-total-prods');
+            if (countEl) countEl.textContent = filtered.length;
+
+            container.innerHTML = filtered.map(prod => `
+                <div class="border border-stone-200 rounded-2xl p-4 flex flex-col gap-3 bg-stone-50/50">
+                    <div class="flex items-center gap-3">
+                        <img src="${prod.image}" alt="${prod.name}" class="w-16 h-16 rounded-xl object-cover bg-white border border-stone-200 shrink-0">
+                        <div class="min-w-0 flex-grow">
+                            <span class="text-[10px] font-bold uppercase text-rosewater-600 bg-rosewater-100 px-2 py-0.5 rounded-md">${prod.category}</span>
+                            <h5 class="text-sm font-bold text-stone-800 truncate mt-1">${prod.name}</h5>
+                            <div class="flex items-center gap-1 mt-1">
+                                <span class="text-xs text-stone-500">$</span>
+                                <input type="number" id="edit-price-${prod.id}" value="${prod.price}" class="w-24 px-2 py-0.5 text-xs font-semibold text-stone-700 rounded border border-stone-200 bg-white">
+                            </div>
+                        </div>
+                        <button onclick="deleteProduct('${prod.id}')" title="Eliminar producto" class="p-2 text-stone-400 hover:text-red-600 transition">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <label class="cursor-pointer w-full py-1.5 px-2.5 rounded-lg bg-rosewater-500 hover:bg-rosewater-600 text-white text-xs font-semibold text-center flex items-center justify-center gap-1.5 transition shadow-2xs">
+                            <i data-lucide="camera" class="w-3.5 h-3.5"></i> Tomar foto
+                            <input type="file" accept="image/*" capture="environment" onchange="uploadProductPhoto('${prod.id}', this)" class="hidden">
+                        </label>
+                        <label class="cursor-pointer w-full py-1.5 px-2.5 rounded-lg bg-rosewater-100 hover:bg-rosewater-200 text-rosewater-800 text-xs font-semibold text-center flex items-center justify-center gap-1.5 transition">
+                            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Galería
+                            <input type="file" accept="image/*" onchange="uploadProductPhoto('${prod.id}', this)" class="hidden">
+                        </label>
+                    </div>
+                    <div class="flex gap-1.5">
+                        <input type="url" id="edit-img-${prod.id}" placeholder="O pegar link de foto..." class="flex-grow px-2.5 py-1.5 text-xs rounded-lg border border-stone-200 bg-white focus:outline-none focus:border-rosewater-400">
+                        <button onclick="updateProductDetails('${prod.id}')" class="px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-white text-xs font-medium shrink-0">
+                            Guardar
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // INICIALIZACIÓN AL CARGAR LA PÁGINA
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            const coverEl = document.getElementById('hero-cover-img');
+            if (coverEl) coverEl.src = state.heroCover;
+            renderProducts();
+            updateBuyerUI();
+            updateCartBadge();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
